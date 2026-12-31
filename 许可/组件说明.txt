@@ -1,0 +1,27 @@
+﻿尘白桌宠 · 第三方组件
+
+Coopanion 0.2.31（Pal-AI-Lab）
+https://github.com/Pal-AI-Lab/Coopanion
+本版增加了尘白角色与互动、独立记忆、桌面位置、菜单、新手指引、看屏反馈和本地陪伴。复查版移除了造型对照入口，调整了本地视觉临时目录。
+许可文件为 Coopanion-LICENSE.txt。Cortico、Electron、Chromium 和其他运行依赖的许可声明亦保留在 Coopanion 子目录内。
+
+本地视觉
+Qwen3-VL-2B-Instruct 和 Qwen3-VL-8B-Instruct 的 GGUF 量化文件及视觉投影文件，内嵌许可标识为 Apache-2.0。详见 Apache-2.0.txt。
+https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct
+https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct
+8B 量化版本来自 https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-GGUF
+llama.cpp b13815 的许可见 llama.cpp-MIT.txt，LLVM OpenMP 的许可见 本地视觉/引擎/LICENSE-LLVM-OpenMP。
+https://github.com/ggml-org/llama.cpp/releases/tag/b13815
+NVIDIA CUDA Runtime 和 cuBLAS 由 NVIDIA 提供，相关条款见 https://docs.nvidia.com/cuda/eula/index.html
+
+桌宠形象
+Three.js 和 three-vrm 的许可分别见 three-MIT.txt 和 three-vrm-LICENSE.txt。
+ShimejiSnow 的原始说明和许可见 ShimejiSnow 文件夹，其中的运行步骤针对其原项目。
+本作使用《尘白禁区》角色，启动画面素材来自游戏官网 https://www.cbjq.com/ 。本作与游戏官方无隶属关系。
+SO1 互动组件的许可与来源见 Coopanion/resources/app/app/snow-fun/upstream。
+以上开源代码的许可不代表对角色、图像和其他素材的授权。
+
+本地实时陪伴现已集成至 Coopanion 设置窗口。
+Node API for .NET 0.9.47 (Microsoft, MIT)
+https://github.com/microsoft/node-api-dotnet
+许可文件见 Coopanion\resources\app\app\snow-live\NodeApiDotNet-LICENSE.txt。

@@ -1,0 +1,36 @@
+.m-rail.snow-paired {
+  display: grid;
+  grid-template-columns: max-content 38px;
+  grid-template-rows: repeat(4, 38px);
+  gap: 8px;
+}
+.m-rail.snow-paired > .tool { grid-column: 2 }
+.m-rail.snow-paired > .snow-strip { grid-column: 1; grid-row: 1 / 5; align-self: center }
+.m-rail .snow-strip { display: grid; gap: 8px; grid-template-columns: 1fr }
+.m-rail.snow-meals > .snow-strip { grid-template-columns: repeat(2, 1fr); gap: 8px 6px }
+.menu .snow-strip button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 38px;
+  min-width: 88px;
+  padding: 0 9px;
+  border-radius: 20px;
+  border: 2px solid var(--skin-ink);
+  background: var(--sheen), var(--glass);
+  box-shadow: var(--lift);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+  gap: 6px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.menu .snow-strip svg { color: var(--skin-eye); flex: none }
+.menu .snow-strip [data-snow="tray"] svg { color: color-mix(in srgb, #e59a47 78%, var(--text)) }
+.menu .snow-strip [data-snow="back"] { color: var(--muted) }
+.menu .snow-strip button:is(:hover,:focus-visible) { color: var(--skin-eye); border-color: currentColor; box-shadow: var(--halo),var(--lift) }
+.menu .snow-strip button:active { transform: translateY(1px) }
+@media (max-width: 400px) {
+  .menu .snow-strip button { min-width: 70px; gap: 4px; padding: 0 6px; font-size: 12px }
+}

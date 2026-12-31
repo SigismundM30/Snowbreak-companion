@@ -1,0 +1,25 @@
+﻿SnowLive 的 .NET 依赖（Windows x64）
+
+Coopanion 所用的 Node API for .NET 0.9.47 通过 .NET Framework 兼容层载入 SnowLive.dll。
+运行目录为 Coopanion/resources/app/app/snow-live/node_modules/node-api-dotnet/net472。
+以下三个 Microsoft NuGet 包的 LICENSE.TXT 与 THIRD-PARTY-NOTICES.TXT 内容逐字节相同，均在本目录保留一份。
+System.Memory 4.5.5 使用 .NET Framework 4.6.1 编译目标，依赖 System.Buffers 4.5.1 及 System.Numerics.Vectors 4.5.0。
+Microsoft.JavaScript.NodeApi.dll 也直接引用 System.Buffers。以下文件均未改动。
+
+System.Memory 4.5.5，程序集版本 4.0.1.2
+https://www.nuget.org/packages/System.Memory/4.5.5
+包内路径  lib/net461/System.Memory.dll
+DLL SHA-256  bf3fb84664f4097f1a8a9bc71a51dcf8cf1a905d4080a4d290da1730866e856f
+NuGet 包 SHA-256  10f43da352a29fb2b3188e4edd4dcf5100194c8b526e4f61fe2e2b5623775a22
+
+System.Buffers 4.5.1，程序集版本 4.0.3.0
+https://www.nuget.org/packages/System.Buffers/4.5.1
+包内路径  lib/net461/System.Buffers.dll
+DLL SHA-256  accccfbe45d9f08ffeed9916e37b33e98c65be012cfff6e7fa7b67210ce1fefb
+NuGet 包 SHA-256  c30b3dd2c7e2f4cee4b823d692fd42118309b42ab1f5007f923d329a5b0d6b12
+
+System.Numerics.Vectors 4.5.0，程序集版本 4.1.4.0
+https://www.nuget.org/packages/System.Numerics.Vectors/4.5.0
+包内路径  lib/net46/System.Numerics.Vectors.dll
+DLL SHA-256  1d3ef8698281e7cf7371d1554afef5872b39f96c26da772210a33da041ba1183
+NuGet 包 SHA-256  a9d49320581fda1b4f4be6212c68c01a22cdf228026099c20a8eabefcf90f9cf

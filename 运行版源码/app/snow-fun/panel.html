@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>趣味交互 · 尘白桌宠</title>
+  <link rel="stylesheet" href="panel.css">
+  <script src="panel.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="snow" viewBox="0 0 24 24">
+      <path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M3.6 10.6l4.1-1.1-1.1-4.1M17.4 18.6l-1.1-4.1 4.1-1.1M3.6 13.4l4.1 1.1-1.1 4.1M17.4 5.4l-1.1 4.1 4.1 1.1"/>
+    </symbol>
+    <symbol id="mouseGreeting" viewBox="0 0 24 24">
+      <path d="m5 5 14 6-6 2-2 6zM14 14l5 5M6 1v1M1 6h1M10 2 9 3M2 10l1-1"/>
+    </symbol>
+    <symbol id="windowPeek" viewBox="0 0 24 24">
+      <rect x="2.5" y="4" width="19" height="16" rx="3"/>
+      <path d="M3 9h18M6.5 6.5h.1M9.5 6.5h.1M8 20v-2.5a4 4 0 0 1 8 0V20M10.5 17.5v.3M13.5 17.5v.3"/>
+    </symbol>
+    <symbol id="drop" viewBox="0 0 24 24">
+      <path d="M12 2v12M8 10l4 4 4-4M6 8H5L2 16v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3l-3-8h-1"/>
+      <path d="M2 16h5l2 2h6l2-2h5"/>
+    </symbol>
+    <symbol id="desktop" viewBox="0 0 24 24">
+      <path d="M11 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6M9 22h6M12 19v3M4 15h16M18 2v7M14.5 5.5h7"/>
+    </symbol>
+    <symbol id="qq" viewBox="0 0 24 24">
+      <path d="M15 4H7a4 4 0 0 0-4 4v6a4 4 0 0 0 4 4h1v3.5l5-3.5h4a4 4 0 0 0 4-4v-4M8 10h6M8 13.5h4"/>
+      <circle cx="19.5" cy="5" r="2.5"/>
+    </symbol>
+    <symbol id="moon" viewBox="0 0 24 24">
+      <path d="M20.8 14.4A9 9 0 0 1 9.6 3.2 9 9 0 1 0 20.8 14.4ZM17 2v6M14 5h6M21 8v3M19.5 9.5h3"/>
+    </symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24">
+      <path d="M4 4v6h6M4.5 9.5A8 8 0 1 1 5 16"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 24 24">
+      <path d="M7 4.8c0-.85.8-1.2 1.5-.8L20 11.1c.7.41.7 1.39 0 1.8L8.5 20c-.7.4-1.5.05-1.5-.8z"/>
+    </symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </svg>
+
+  <main class="scroller" tabindex="-1">
+    <div class="layout">
+      <header>
+        <div class="brand"><svg aria-hidden="true"><use href="#snow"/></svg></div>
+        <div>
+          <p class="eyebrow">尘白桌宠 <span>·</span> SO1</p>
+          <h1>趣味交互</h1>
+        </div>
+        <label class="master">
+          <span>总开关</span>
+          <input id="enabled" type="checkbox" checked role="switch" aria-label="启用趣味交互" disabled>
+        </label>
+      </header>
+
+      <section id="loading" class="surface loading">
+        <p id="loading-text" role="status">正在读取交互设置…</p>
+        <button id="retry" class="secondary" type="button" hidden>重新读取</button>
+      </section>
+
+      <div class="surface workspace" id="workspace" hidden>
+        <section class="nav" aria-labelledby="scenes-title">
+          <div class="nav-head">
+            <h2 id="scenes-title">互动场景</h2>
+            <span class="count" id="count"></span>
+          </div>
+          <div id="scenes"></div>
+        </section>
+
+        <section class="editor" aria-labelledby="scene-title">
+          <div class="summary">
+            <div class="scene-heading">
+              <h2 id="scene-title"></h2>
+              <span id="inactive" hidden></span>
+            </div>
+            <p id="description"></p>
+          </div>
+          <div class="controls">
+            <label id="kind-field" hidden>文件类型
+              <select id="kind"></select>
+            </label>
+            <label>表情与动作
+              <select id="mood"></select>
+            </label>
+          </div>
+          <label class="phrase" for="line">
+            <span class="line-title">自定义台词 <span id="length">0 / 40</span></span>
+            <textarea id="line" maxlength="40" rows="2" placeholder="留空时，她会按当前角色的语气回应。" spellcheck="false"></textarea>
+          </label>
+          <div class="editor-buttons">
+            <button id="reset-one" type="button" class="text-button">恢复此项默认</button>
+            <button id="preview" type="button" class="secondary" title="无需开启场景即可试播（Ctrl + Enter）">
+              <svg aria-hidden="true"><use href="#play"/></svg><span>试播</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <label class="surface quiet" id="quiet-row" hidden>
+        <svg aria-hidden="true"><use href="#moon"/></svg>
+        <span>
+          <strong>全屏时免打扰</strong>
+          <span class="explain">全屏时暂停主动互动，实时陪伴仍可单独使用。</span>
+        </span>
+        <input id="quiet" type="checkbox" role="switch" aria-label="全屏时免打扰">
+      </label>
+    </div>
+  </main>
+
+  <footer>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <button id="reset" type="button" class="text-button" disabled>
+      <svg aria-hidden="true"><use href="#icon-reset"/></svg>恢复默认
+    </button>
+    <button id="save" type="button" class="primary" title="保存设置（Ctrl + S）" disabled>
+      <svg aria-hidden="true"><use href="#check"/></svg><span>保存设置</span>
+    </button>
+  </footer>
+</body>
+</html>

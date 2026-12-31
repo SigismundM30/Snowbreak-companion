@@ -1,0 +1,751 @@
+/**
+ * 「对话」: the desktop-pet World's chat panel as a page. The person types and sends images as
+ * themselves (`[typed]` events, delivered with `preempt`); the pet's lines show as the bubbles the pet
+ * itself draws, its questions can be answered here, and the tool steps between two lines fold into
+ * one row. More than three of those rows in a row, or of notes on what the person did (touches,
+ * figure changes, falls; not a figure that failed to load), fold into one more; the bot's rows
+ * and the person's notes never share a run.
+ * Messages the bot has not taken in yet wait above the composer, where they can be sent at once
+ * (`interrupt`) or taken back.
+ *
+ * Everything shown comes from the World's stream (packages/cortico-world-desktop-pet/src/chat.ts);
+ * the phase line is Core's RunPhase as the World passes it on. The ring in the composer shows while
+ * `companion.contextRing` is on (the 「习惯」 page, read when the page opens) and reads `/api/status`
+ * (context.ts) then, at each phase change and every few seconds.
+ */
+import type { WebUiImageAttachment } from 'cortico/web/shared/client-panel.ts';
+import { cssMs } from 'cortico-world-desktop-pet/web/motion-frames.js';
+import { ICONS, linked } from 'cortico-world-desktop-pet/web/ui.js';
+import { get } from '../../base/api.ts';
+import { fold } from '../../base/motion.ts';
+import { baseLanguage, LANGUAGE } from '../../base/language.ts';
+import type { Page, PageContext } from '../../base/page.ts';
+import { panelStreamRoute } from '../../base/protocol.ts';
+import { openStream } from '../../base/stream.ts';
+import { icon, type ConsoleIconName } from '../../base/ui/icons.ts';
+import { promptInput } from '../../base/ui/prompt-input.tsx';
+import { actionProblem } from '../../base/ui/problem.ts';
+import { S as UI } from '../../base/ui/strings.ts';
+import { browserSocketEnv } from '../../base/websocket.ts';
+import { intro } from '../intro.ts';
+import { requestMode } from '../mode.ts';
+import { contextGauge, contextRing, type ContextGauge, type ContextStatus } from './context.ts';
+import { S, STEP } from './strings.ts';
+
+const PET_PAGE = 'world:desktop-pet';
+/** The switch for the context ring, a key of the `companion` config group. */
+const RING_GROUP = 'companion';
+const RING_KEY = 'companion.contextRing';
+/** How often the context ring reads `/api/status` while the window is visible, besides each phase change. */
+const CONTEXT_POLL_MS = 5000;
+/** Consecutive step rows, or touch and figure notes, past this many fold into one row. */
+const RUN_FOLD = 3;
+
+interface WireImage { ref: string; mime: string; name?: string }
+interface SayBeat { text: string; mood?: Record<string, string> }
+export interface Touch { kind: string; count: number; woke: boolean; crashed: boolean }
+interface Refs { withdrawn?: number[]; delivered?: Array<[number, number]>; transcripts?: Array<[number, string]> }
+type ChatItem =
+  | { kind: 'user'; cursor: number; ts: string; via: 'chat' | 'bubble' | 'voice'; text: string; images?: WireImage[]; at?: number }
+  | { kind: 'answer'; cursor: number; ts: string; askId: string; index?: number; text?: string; dismissed?: true }
+  | { kind: 'touch'; cursor: number; ts: string; touch?: Touch; text?: string }
+  | { kind: 'figure'; cursor: number; ts: string; figure: { kind: string; name: Record<string, string>; reason?: string } }
+  | { kind: 'say'; cursor: number; ts: string; beats: SayBeat[]; images?: WireImage[] }
+  | { kind: 'ask'; cursor: number; ts: string; askId: string; question: string; options: string[]; own: boolean }
+  | { kind: 'activity'; cursor: number; ts: string; steps: string[]; ms: number };
+type UserItem = Extract<ChatItem, { kind: 'user' }>;
+/** A step row (`steps` > 0), or a touch or figure note (`steps` 0), with its node's cache key. */
+interface RunRow { key: string; cursor: number; steps: number; node: HTMLElement }
+interface RunPhase { state: 'idle' | 'delivering' | 'model' | 'tools' | 'backoff' | 'handoff'; running: readonly string[]; retryAt?: string }
+
+const stepLabel = (name: string): string => STEP[name] ?? name;
+const shownSteps = (steps: readonly string[]): string[] => steps.filter((s) => s in STEP);
+
+/** A step's icon: the computer, walking, moving about, settings, quiet, its own look. */
+function stepIcon(name: string): ConsoleIconName {
+  if (name.startsWith('pet_cua_')) return 'monitor';
+  switch (name) {
+    case 'pet_move_to': return 'footprints';
+    case 'pet_act': return 'sparkles';
+    case 'pet_set': return 'sliders';
+    case 'pet_quiet': return 'moon';
+    case 'pet_see_self': return 'eye';
+    default: return 'activity';
+  }
+}
+
+/** A folded row's icon: its steps' one icon, or a mixed one. */
+function activityIcon(steps: readonly string[]): ConsoleIconName {
+  const first = stepIcon(steps[0]);
+  return steps.every((s) => stepIcon(s) === first) ? first : 'activity';
+}
+
+/** One folded row's title: a run of computer steps, one step by name, or a count. */
+function activityTitle(steps: readonly string[]): string {
+  if (steps.every((s) => s.startsWith('pet_cua_'))) return `${S.computer} · ${S.steps(steps.length)}`;
+  return steps.length === 1 ? stepLabel(steps[0]) : S.things(steps.length);
+}
+
+/** An expression or a figure by its name in the console's language, else its base language's (zh for zh-Hant, en for the rest), else its id. */
+const localName = (names: Record<string, string>): string => names[LANGUAGE] ?? names[baseLanguage(LANGUAGE)] ?? names.id ?? '';
+
+const AVATAR_URL = '/api/avatar';
+const blobUrl = (ref: string): string => `/api/blob?handle=${encodeURIComponent(ref)}`;
+
+async function mount(ctx: PageContext): Promise<void> {
+  const { ui, root } = ctx;
+  const doc = root.ownerDocument;
+  const env = browserSocketEnv(window);
+  const view = ui.h('div', 'chatview');
+  root.append(view);
+
+  let bot = 'Coo';
+  let paused = false;
+  let phase: RunPhase | null = null;
+  let live: { steps: string[]; startedAt: number } | null = null;
+  let more = false;
+  let before: number | null = null;
+  let imagesSeen = true;
+  /** The longest written answer to a question the World takes (`answerMax` in `init`). */
+  let answerMax: number | null = null;
+  /** The question the pet still waits on an answer to, as the World says; null when none. */
+  let openAsk: string | null = null;
+  let gauge: ContextGauge | null = null;
+  let showRing = false;
+  /** Shown items by cursor, in the order the bot met them (`at` for a message that waited, else the cursor). */
+  const items = new Map<number, ChatItem>();
+  /** The person's messages the bot has not taken in yet. */
+  const pending = new Map<number, UserItem>();
+  /** Messages that never reached the bot. */
+  const discarded = new Set<number>();
+  /** Withdrawn messages, where waiting messages were delivered and transcripts of recordings, from the history loaded so far; applied to earlier pages. */
+  const withdrawnRefs = new Set<number>();
+  const deliveredRefs = new Map<number, number>();
+  const transcriptRefs = new Map<number, string>();
+  const takeRefs = (refs: Refs | undefined): void => {
+    for (const c of refs?.withdrawn ?? []) withdrawnRefs.add(c);
+    for (const [c, at] of refs?.delivered ?? []) deliveredRefs.set(c, at);
+    for (const [c, text] of refs?.transcripts ?? []) transcriptRefs.set(c, text);
+  };
+  /** What this page sent, by the id it gave, then by cursor: a withdrawn message comes back as typed. */
+  const sentById = new Map<number, { text: string; images: readonly WebUiImageAttachment[] }>();
+  const sentByCursor = new Map<number, { text: string; images: readonly WebUiImageAttachment[] }>();
+  let nextSend = 1;
+  /** Kept across re-renders: what is typed into an open question's own-answer box, and which step lists are expanded. */
+  const ownDrafts = new Map<string, string>();
+  const expanded = new Set<string>();
+
+  // ---- layout
+  // the page's heading as on every page; the run phase and the way to the Console page take the note's line
+  const phaseEl = ui.h('span', 'chat-phase');
+  const phaseDot = ui.h('span', 'dot');
+  const phaseText = ui.h('span');
+  phaseEl.append(phaseDot, phaseText);
+  const trace = ui.h('button', 'chat-trace', S.trace);
+  trace.type = 'button';
+  trace.title = S.traceHint;
+  trace.addEventListener('click', () => { requestMode('advanced'); ctx.router.navigate(['live']); }, { signal: ctx.signal });
+  const note = ui.h('div', 'chat-note-line');
+  note.append(phaseEl, trace);
+  const top = intro(ui, S.title, { desc: note });
+
+  const scroll = ui.h('div', 'chat-scroll');
+  const thread = ui.h('div', 'chat-thread');
+  scroll.append(thread);
+
+  const dock = ui.h('div', 'chat-dock');
+  const queueBox = ui.h('div', 'chat-queue');
+  const problem = actionProblem(ui, doc, ctx.signal);
+  const ring = contextRing(ui, view, ctx.signal);
+  const composer = promptInput(doc, ctx.signal, {
+    label: S.title,
+    draftKey: 'cortico.console.draft.chat',
+    placeholder: S.connecting,
+    images: { max: 8 },
+    tools: ring.el,
+    onSubmit: (text, images) => {
+      // a frame queued while the stream is down is gone when the window reloads for a restarted Core
+      if (!stream.open) {
+        composer.setFeedback(S.sendDisconnected);
+        return false;
+      }
+      const id = nextSend++;
+      sentById.set(id, { text, images });
+      stream.send(JSON.stringify({ t: 'send', id, text, images: images.map((i) => ({ mime: i.mime, base64: i.base64, name: i.name })) }));
+      return true;
+    },
+  });
+  const jump = ui.button(S.jumpBottom, { size: 'sm', onClick: () => toBottom() });
+  jump.classList.add('chat-jump', 'hidden');
+  dock.append(jump, queueBox, composer.el);
+  view.append(top, scroll, dock);
+
+  // ---- phase line
+  const syncPhase = (): void => {
+    const p = phase;
+    let state = 'idle', text = S.idle;
+    if (paused) { state = 'paused'; text = S.paused; }
+    else if (p?.state === 'model' || p?.state === 'delivering') { state = 'busy'; text = S.thinking(bot); }
+    else if (p?.state === 'tools') { const named = shownSteps(p.running); state = 'busy'; text = named.length ? S.doing(stepLabel(named[named.length - 1])) : S.thinking(bot); }
+    else if (p?.state === 'backoff') { state = 'warn'; text = S.retry(p.retryAt ? new Date(p.retryAt).toLocaleTimeString() : '…'); }
+    else if (p?.state === 'handoff') { state = 'busy'; text = S.handoff; }
+    phaseEl.dataset.state = state;
+    phaseText.textContent = text;
+    ring.paint(showRing ? gauge : null, showRing && p?.state === 'handoff');
+  };
+
+  // ---- context ring: one request at a time; a read asked for meanwhile runs after it
+  let reading = false;
+  let readAgain = false;
+  const readContext = (): void => {
+    if (!showRing) return;
+    if (reading) { readAgain = true; return; }
+    reading = true;
+    void get<ContextStatus>('/api/status', { signal: ctx.signal }).then(
+      (st) => { gauge = contextGauge(st); syncPhase(); },
+      () => { /* the last reading stays */ },
+    ).finally(() => {
+      reading = false;
+      if (readAgain && !ctx.signal.aborted) { readAgain = false; readContext(); }
+    });
+  };
+  ctx.lifecycle.interval(() => { if (!doc.hidden) readContext(); }, CONTEXT_POLL_MS);
+
+  // ---- rendering
+  const avatar = (): HTMLElement => {
+    const a = ui.h('span', 'chat-avatar');
+    const img = doc.createElement('img');
+    img.src = AVATAR_URL;
+    img.alt = '';
+    a.append(img);
+    return a;
+  };
+
+  const nearBottom = (): boolean => scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 80;
+  const toBottom = (): void => { scroll.scrollTop = scroll.scrollHeight; };
+  scroll.addEventListener('scroll', () => jump.classList.toggle('hidden', nearBottom()), { signal: ctx.signal });
+
+  // whether the last render kept the thread at the bottom; a thumbnail that loads after it grows the thread
+  let stuck = false;
+  /** One image of a message; a click opens the picture over the page. */
+  const thumb = (img: WireImage): HTMLElement => {
+    const pic = ui.h('img', 'chat-thumb');
+    pic.src = blobUrl(img.ref);
+    pic.alt = img.name ?? '';
+    pic.addEventListener('load', () => { if (stuck) toBottom(); }, { signal: ctx.signal });
+    pic.addEventListener('click', () => ui.lightbox(pic.src, pic.alt), { signal: ctx.signal });
+    return pic;
+  };
+
+  const userNode = (it: UserItem): HTMLElement => {
+    const el = ui.h('div', 'msg-user');
+    for (const img of it.images ?? []) el.append(thumb(img));
+    if (it.text) el.append(ui.h('div', 'bubble', it.text));
+    if (it.via === 'voice') el.append(ui.h('span', 'via', S.voice));
+    if (discarded.has(it.cursor)) el.append(ui.h('span', 'via bad', S.discarded));
+    return el;
+  };
+
+  const askNode = (it: Extract<ChatItem, { kind: 'ask' }>, open: boolean): HTMLElement => {
+    const box = ui.h('div', 'pet-bubble ask');
+    const question = ui.h('p', 'b-text');
+    question.append(linked(it.question));
+    box.append(question);
+    const answer = [...items.values()].find((x): x is Extract<ChatItem, { kind: 'answer' }> => x.kind === 'answer' && x.askId === it.askId);
+    if (answer) box.classList.add('answered');
+    const opts = ui.h('div', 'b-opts');
+    it.options.forEach((label, i) => {
+      const b = ui.h('button', 'b-opt');
+      b.type = 'button';
+      b.append(ui.h('kbd', null, String(i + 1)), ui.h('span', null, label));
+      if (answer) b.classList.add(answer.index === i ? 'chosen' : 'dim');
+      b.disabled = !open;
+      b.addEventListener('click', () => stream.send(JSON.stringify({ t: 'answer', askId: it.askId, index: i })), { signal: ctx.signal });
+      opts.append(b);
+    });
+    if (it.own || answer?.text) {
+      const form = ui.h('form', 'b-own');
+      const input = doc.createElement('input');
+      input.type = 'text';
+      input.placeholder = S.ownAnswer;
+      if (answer?.text) { input.value = answer.text; form.classList.add('chosen'); }
+      else if (answer) form.classList.add('dim');
+      else if (open) {
+        input.dataset.ask = it.askId;
+        input.value = ownDrafts.get(it.askId) ?? '';
+        input.addEventListener('input', () => ownDrafts.set(it.askId, input.value), { signal: ctx.signal });
+      }
+      input.disabled = !open;
+      // the round arrow the pet's own answer box sends with (pet.css .b-own)
+      const submit = ui.h('button');
+      submit.type = 'submit';
+      submit.innerHTML = ICONS.send;
+      submit.setAttribute('aria-label', S.send);
+      submit.title = S.send;
+      submit.disabled = !open;
+      // past the World's cap the answer stays in the field, is not sent, and its count shows
+      const count = ui.h('span', 'b-count');
+      const over = (): number => (answerMax !== null ? Math.max(0, input.value.trim().length - answerMax) : 0);
+      const paint = (): void => {
+        const by = over();
+        count.hidden = by === 0;
+        count.textContent = `${input.value.trim().length} / ${answerMax}`;
+        count.title = by ? UI.tooLong(by, answerMax!) : '';
+        form.classList.toggle('over', by > 0);
+        submit.disabled = !open || by > 0;
+      };
+      if (open && !answer) input.addEventListener('input', paint, { signal: ctx.signal });
+      paint();
+      form.append(input, count, submit);
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const v = input.value.trim();
+        if (v && !over()) stream.send(JSON.stringify({ t: 'answer', askId: it.askId, text: v }));
+      }, { signal: ctx.signal });
+      opts.append(form);
+    }
+    box.append(opts);
+    return box;
+  };
+
+  /**
+   * A row whose head opens `body` below it. The body opens and closes by its own height (`fold`), so
+   * the rows below move with it; `key` keeps it open across re-renders.
+   */
+  const foldRow = (cls: string, key: string, head: readonly Node[], body: HTMLElement): HTMLElement => {
+    const row = ui.h('div', cls);
+    const btn = ui.h('button', 'fold-head');
+    btn.type = 'button';
+    btn.append(...head);
+    const paint = (open: boolean): void => { row.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
+    paint(expanded.has(key));
+    body.hidden = !expanded.has(key);
+    btn.addEventListener('click', () => {
+      const open = !expanded.has(key);
+      if (open) expanded.add(key); else expanded.delete(key);
+      paint(open);
+      fold(body, open, { duration: cssMs(body, '--motion-base', 200), easing: 'ease', fade: false });
+    }, { signal: ctx.signal });
+    row.append(btn, body);
+    return row;
+  };
+
+  const stepItems = (steps: readonly string[]): HTMLElement[] => steps.map((s) => {
+    const li = ui.h('li');
+    li.append(icon(doc, stepIcon(s)), ui.h('span', null, stepLabel(s)));
+    return li;
+  });
+
+  const activityNode = (key: string, steps: readonly string[], meta: string, running: boolean): HTMLElement => {
+    const ol = ui.h('ol', 'fold-body');
+    ol.append(...stepItems(steps));
+    return foldRow(running ? 'chat-activity live' : 'chat-activity', key,
+      [running ? ui.h('span', 'spinner') : ui.h('span', 'chev'), icon(doc, activityIcon(steps)), ui.h('span', null, activityTitle(steps)), ui.h('span', 'meta', meta)], ol);
+  };
+
+  /**
+   * The thread's nodes by key, kept across renders with what they were built from (`sig`): a render
+   * builds only what is new or changed and leaves the rest where it is, so an open row, a fold in
+   * motion and a text selection survive the next item. Keys not met in a render are dropped.
+   */
+  const cache = new Map<string, { sig: string; els: HTMLElement[] }>();
+  let used = new Set<string>();
+  const keep = (key: string, sig: string, build: () => HTMLElement[]): HTMLElement[] => {
+    used.add(key);
+    const hit = cache.get(key);
+    if (hit && hit.sig === sig) return hit.els;
+    const els = build();
+    cache.set(key, { sig, els });
+    return els;
+  };
+  /** Makes `box`'s children `want`, in order, moving or removing only the nodes out of place. */
+  const place = (box: Element, want: readonly Node[]): void => {
+    want.forEach((n, i) => { if (box.childNodes[i] !== n) box.insertBefore(n, box.childNodes[i] ?? null); });
+    while (box.childNodes.length > want.length) box.lastChild!.remove();
+  };
+
+  /**
+   * A run of the bot's step rows, or of the person's notes, folded into one row keyed by its first
+   * row's cursor: a timeline where each step row keeps its own fold. The meta counts the steps. A
+   * run that forms while the person has one of its rows open starts open.
+   */
+  const runNode = (key: string, run: readonly RunRow[]): HTMLElement => {
+    const steps = run.reduce((n, r) => n + r.steps, 0);
+    const [row] = keep(key, '', () => {
+      if (run.some((r) => r.steps && expanded.has(String(r.cursor)))) expanded.add(key);
+      return [foldRow('chat-activity chat-run', key, [ui.h('span', 'chev'), ui.h('span'), ui.h('span', 'meta')], ui.h('div', 'fold-body run-rows'))];
+    });
+    const [, title, meta] = row.querySelector(':scope > .fold-head')!.children;
+    title.textContent = steps ? S.runs(run.length) : S.runsMine(run.length);
+    meta.textContent = steps ? S.steps(steps) : '';
+    place(row.querySelector(':scope > .fold-body')!, run.map((r) => r.node));
+    return row;
+  };
+
+  /** The live row in place: its icon, title, meta and steps, so an open row stays open as steps come. */
+  const fillActivity = (row: HTMLElement, steps: readonly string[], meta: string): void => {
+    const [, mark, title, note] = row.querySelector(':scope > .fold-head')!.children;
+    mark.replaceWith(icon(doc, activityIcon(steps)));
+    title.textContent = activityTitle(steps);
+    note.textContent = meta;
+    row.querySelector(':scope > .fold-body')!.replaceChildren(...stepItems(steps));
+  };
+
+  // what the last render laid out, for the bottom of the thread to go under: the thread's nodes,
+  // and the bot's last group (`lastGroup`, null when the thread does not end with one) with its
+  // nodes. Phase and activity frames redraw only the bottom: the live row or the thinking dots,
+  // under that group or in a row of their own, or the empty note
+  let threadNodes: HTMLElement[] = [];
+  let lastGroup: HTMLElement | null = null;
+  let lastNodes: HTMLElement[] = [];
+  let historyEmpty = false;
+  let liveNode: HTMLElement | null = null;
+  let dotsNode: HTMLElement | null = null;
+  let emptyNode: HTMLElement | null = null;
+  let tailRow: HTMLElement | null = null;
+
+  /** Lays the thread out again: the bot's consecutive lines and steps share one avatar. */
+  const render = (): void => {
+    const stick = nearBottom();
+    const focused = doc.activeElement instanceof HTMLInputElement && thread.contains(doc.activeElement) ? doc.activeElement : null;
+    const caret = focused?.dataset.ask ? { askId: focused.dataset.ask, start: focused.selectionStart, end: focused.selectionEnd } : null;
+    used = new Set();
+    const list: HTMLElement[] = [];
+    if (more) {
+      list.push(...keep('older', '', () => {
+        const b = ui.button(S.older, { size: 'sm', onClick: () => { if (before !== null) stream.send(JSON.stringify({ t: 'more', before })); } });
+        b.classList.add('chat-older');
+        return [b];
+      }));
+    }
+    const shown = [...items.values()].filter((it) => !(it.kind === 'user' && pending.has(it.cursor)) && it.kind !== 'answer');
+    // the bot's group being filled, keyed by its first item's cursor (a run that forms in it keeps
+    // the group); laid out when something else comes
+    let group: { key: string; els: HTMLElement[] } | null = null;
+    const groups: Array<[HTMLElement, HTMLElement[]]> = [];
+    const closeGroup = (): void => {
+      if (!group) return;
+      const [row] = keep(`g:${group.key}`, '', () => {
+        const r = ui.h('div', 'msg-coo');
+        r.append(avatar(), ui.h('div', 'coo-body'));
+        return [r];
+      });
+      list.push(row);
+      groups.push([row.lastElementChild as HTMLElement, group.els]);
+      group = null;
+    };
+    const toCoo = (key: string, ...els: HTMLElement[]): void => {
+      group ??= { key, els: [] };
+      group.els.push(...els);
+    };
+    const toThread = (el: HTMLElement): void => { closeGroup(); list.push(el); };
+    /** The person's actions: centred, ending the bot's group. */
+    const aside = (key: string, node: HTMLElement): void => {
+      const [row] = keep(`x:${key}`, '', () => [ui.h('div', 'chat-aside')]);
+      place(row, [node]);
+      toThread(row);
+    };
+    // the bot's step rows, or the person's notes, since the last line, message or change of who
+    // acted; laid out once the next item shows how long the run is. A step row joins the bot's
+    // group and a note ends it
+    let run: RunRow[] = [];
+    const flushRun = (): void => {
+      if (run.length > RUN_FOLD) {
+        const key = `run:${run[0].cursor}`;
+        const node = runNode(key, run);
+        if (run[0].steps) toCoo(String(run[0].cursor), node);
+        else aside(key, node);
+      } else {
+        for (const r of run) {
+          if (r.steps) toCoo(String(r.cursor), r.node);
+          else aside(r.key, r.node);
+        }
+      }
+      run = [];
+    };
+    for (const it of shown) {
+      if (it.kind === 'activity') {
+        const steps = shownSteps(it.steps);
+        if (!steps.length) continue;
+        if (run.length && !run[0].steps) flushRun();
+        const key = `s:${it.cursor}`;
+        const meta = S.seconds(Math.max(1, Math.round(it.ms / 1000)));
+        const [node] = keep(key, `${steps.join()}|${meta}`, () => [activityNode(String(it.cursor), steps, meta, false)]);
+        run.push({ key, cursor: it.cursor, steps: steps.length, node });
+        continue;
+      }
+      if (it.kind === 'touch' || it.kind === 'figure') {
+        const line = it.kind === 'touch' ? (it.touch ? S.touch(it.touch, bot) : it.text ?? '') : S.figure(it.figure.kind, localName(it.figure.name), bot);
+        const text = it.kind === 'figure' && it.figure.reason ? S.figureWhy(line, it.figure.reason) : line;
+        // a figure that did not load was not the person's doing: shown alone, never counted in a run
+        // of theirs. A fall goes with the touches around it
+        const mine = it.kind === 'touch' || it.figure.kind !== 'failed';
+        const key = `n:${it.cursor}`;
+        const [note] = keep(key, text, () => {
+          const n = ui.h('div', 'chat-note');
+          n.append(icon(doc, it.kind === 'touch' ? 'tap' : mine ? 'shirt' : 'warning'), ui.h('span', null, text));
+          return [n];
+        });
+        if (!mine) { flushRun(); aside(key, note); continue; }
+        if (run.length && run[0].steps) flushRun();
+        run.push({ key, cursor: it.cursor, steps: 0, node: note });
+        continue;
+      }
+      flushRun();
+      if (it.kind === 'user') {
+        const sig = JSON.stringify([it.text, it.images?.map((i) => i.ref), it.via, discarded.has(it.cursor)]);
+        toThread(keep(`u:${it.cursor}`, sig, () => [userNode(it)])[0]);
+      } else if (it.kind === 'say') {
+        toCoo(String(it.cursor), ...keep(`y:${it.cursor}`, '', () => [
+          ...it.beats.map((beat) => {
+            const row = ui.h('div', 'sayrow');
+            const said = ui.h('div', 'pet-bubble say');
+            said.append(linked(beat.text));
+            row.append(said);
+            if (beat.mood) row.append(ui.h('span', 'mood', localName(beat.mood)));
+            return row;
+          }),
+          ...(it.images ?? []).map(thumb),
+        ]));
+      } else if (it.kind === 'ask') {
+        const key = `q:${it.askId}`;
+        const open = it.askId === openAsk;
+        const answer = [...items.values()].find((x) => x.kind === 'answer' && x.askId === it.askId);
+        toCoo(String(it.cursor), keep(key, JSON.stringify([open, answer ?? null, answerMax]), () => [askNode(it, open)])[0]);
+      }
+    }
+    flushRun();
+    // the last group's nodes are laid out with the bottom of the thread
+    const last = group as { key: string; els: HTMLElement[] } | null;
+    closeGroup();
+    if (last) groups.pop();
+    for (const [body, els] of groups) place(body, els);
+    for (const key of cache.keys()) if (!used.has(key)) cache.delete(key);
+    threadNodes = list;
+    lastGroup = last ? list[list.length - 1].lastElementChild as HTMLElement : null;
+    lastNodes = last?.els ?? [];
+    historyEmpty = shown.length === 0;
+    renderTail(stick);
+    // a question whose box was rebuilt while its answer was being typed gets the caret back
+    if (caret && !focused!.isConnected) {
+      const input = [...thread.querySelectorAll<HTMLInputElement>('input[data-ask]')].find((x) => x.dataset.ask === caret.askId);
+      if (input && !input.disabled) { input.focus(); input.setSelectionRange(caret.start, caret.end); }
+    }
+  };
+  const busy = (): boolean => phase?.state === 'model' || phase?.state === 'delivering';
+
+  /** Lays out the bottom of the thread only; the live row changes in place while it stays. */
+  const renderTail = (stick = nearBottom()): void => {
+    const liveSteps = live && !paused ? shownSteps(live.steps) : [];
+    // more than one step: the title counts them, the meta names the one running now
+    const current = phase?.state === 'tools' ? shownSteps(phase.running).at(-1) : undefined;
+    const meta = liveSteps.length > 1 && current ? stepLabel(current) : '';
+    let node: HTMLElement | null = null;
+    if (liveSteps.length) {
+      if (liveNode) fillActivity(liveNode, liveSteps, meta);
+      else liveNode = activityNode('live', liveSteps, meta, true);
+      node = liveNode;
+    } else {
+      liveNode = null;
+      if (!paused && busy()) {
+        node = dotsNode ??= ui.h('div', 'pet-bubble say thinking');
+        if (!dotsNode.childElementCount) dotsNode.append(ui.h('i'), ui.h('i'), ui.h('i'));
+        dotsNode.setAttribute('aria-label', S.thinking(bot));
+      }
+    }
+    const after: HTMLElement[] = [];
+    if (node && !lastGroup) {
+      tailRow ??= ui.h('div', 'msg-coo');
+      if (!tailRow.childElementCount) tailRow.append(avatar(), ui.h('div', 'coo-body'));
+      place(tailRow.lastElementChild!, [node]);
+      after.push(tailRow);
+    } else if (!node && historyEmpty && !live) {
+      emptyNode ??= ui.h('div', 'chat-empty');
+      emptyNode.textContent = S.empty(bot);
+      after.push(emptyNode);
+    }
+    if (lastGroup) place(lastGroup, node ? [...lastNodes, node] : lastNodes);
+    place(thread, [...threadNodes, ...after]);
+    stuck = stick;
+    if (stick) toBottom();
+  };
+
+  const renderQueue = (): void => {
+    queueBox.replaceChildren();
+    if (pending.size === 0) return;
+    const head = ui.h('div', 'qhead');
+    head.append(ui.h('span', 'spinner'), ui.h('span', null, paused ? S.queuedPaused : S.queued(bot)));
+    queueBox.append(head);
+    for (const it of pending.values()) {
+      const row = ui.h('div', 'qitem');
+      const n = it.images?.length ?? 0;
+      row.append(ui.h('span', 'qtext', [it.text, n ? S.imageCount(n) : ''].filter(Boolean).join(' ')));
+      if (it.via !== 'voice') {
+        const now = ui.h('button', 'pill primary', S.sendNow);
+        now.type = 'button';
+        now.title = S.sendNowHint(bot);
+        now.disabled = paused;
+        now.addEventListener('click', () => { now.disabled = true; stream.send(JSON.stringify({ t: 'now', cursor: it.cursor })); }, { signal: ctx.signal });
+        const back = ui.h('button', 'pill', S.withdraw);
+        back.type = 'button';
+        back.title = S.withdrawHint;
+        back.dataset.withdrawCursor = String(it.cursor);
+        back.addEventListener('click', () => { back.disabled = true; stream.send(JSON.stringify({ t: 'withdraw', cursor: it.cursor })); }, { signal: ctx.signal });
+        row.append(now, back);
+      }
+      queueBox.append(row);
+    }
+  };
+
+  const refresh = (): void => { syncPhase(); render(); renderQueue(); };
+
+  const addItem = (it: ChatItem, isPending = false): void => {
+    items.set(it.cursor, it);
+    if (isPending && it.kind === 'user') pending.set(it.cursor, it);
+  };
+  const sortItems = (): void => {
+    const key = (it: ChatItem): number => (it.kind === 'user' && it.at !== undefined ? it.at : it.cursor);
+    const sorted = [...items.entries()].sort((a, b) => key(a[1]) - key(b[1]) || a[0] - b[0]);
+    items.clear();
+    for (const [k, v] of sorted) items.set(k, v);
+  };
+
+  // ---- stream
+  const stream = ctx.lifecycle.own(openStream({
+    url: env.wsUrl(panelStreamRoute(PET_PAGE, 'chat')),
+    signal: ctx.signal,
+    createSocket: env.createSocket,
+    setTimer: env.setTimer,
+    clearTimer: env.clearTimer,
+    onError: (err) => ctx.onError(err),
+    handlers: {
+      open: () => stream.send(JSON.stringify({ t: 'hello' })),
+      message: (raw) => {
+        let f: Record<string, unknown>;
+        try { f = JSON.parse(raw) as Record<string, unknown>; } catch { return; }
+        switch (f.t) {
+          case 'init': {
+            // a new start (a reconnect, a restarted Core) builds every node afresh
+            items.clear(); pending.clear(); cache.clear();
+            bot = typeof f.bot === 'string' && f.bot ? f.bot : bot;
+            paused = f.paused === true;
+            phase = (f.phase as RunPhase | null) ?? null;
+            live = (f.activity as typeof live) ?? null;
+            more = f.more === true;
+            before = typeof f.before === 'number' ? f.before : null;
+            imagesSeen = f.imagesSeen !== false;
+            composer.setImageWarning(imagesSeen ? null : S.imagesUnseen(bot));
+            composer.setMaxLength(typeof f.textMax === 'number' ? f.textMax : null);
+            answerMax = typeof f.answerMax === 'number' ? f.answerMax : null;
+            openAsk = typeof f.askId === 'string' ? f.askId : null;
+            takeRefs(f.refs as Refs | undefined);
+            const waiting = new Set(Array.isArray(f.pending) ? f.pending as number[] : []);
+            for (const it of (f.items as ChatItem[]) ?? []) addItem(it, waiting.has(it.cursor));
+            composer.setPlaceholder(S.placeholder(bot));
+            refresh();
+            toBottom();
+            return;
+          }
+          case 'older': {
+            const height = scroll.scrollHeight;
+            for (const it of (f.items as ChatItem[]) ?? []) {
+              if (withdrawnRefs.has(it.cursor)) continue;
+              const at = deliveredRefs.get(it.cursor);
+              const text = transcriptRefs.get(it.cursor);
+              addItem(it.kind === 'user' ? { ...it, ...(at !== undefined ? { at } : {}), ...(text !== undefined ? { text } : {}) } : it);
+            }
+            takeRefs(f.refs as Refs | undefined);
+            sortItems();
+            more = f.more === true;
+            before = typeof f.before === 'number' ? f.before : null;
+            render();
+            scroll.scrollTop = scroll.scrollHeight - height;
+            return;
+          }
+          case 'item': {
+            const it = f.item as ChatItem;
+            // the steps that ran live come back as this row: it stays open if the live row was
+            if (it.kind === 'activity' && expanded.delete('live')) expanded.add(String(it.cursor));
+            addItem(it, f.pending === true); sortItems(); refresh(); return;
+          }
+          case 'sent': {
+            const mine = sentById.get(f.id as number);
+            sentById.delete(f.id as number);
+            if (mine && typeof f.cursor === 'number') sentByCursor.set(f.cursor, mine);
+            return;
+          }
+          case 'rejected': {
+            const mine = sentById.get(f.id as number);
+            sentById.delete(f.id as number);
+            if (mine) composer.restore(mine.text, mine.images);
+            composer.setFeedback(String(f.reason ?? ''));
+            return;
+          }
+          case 'settled': {
+            for (const c of (f.cursors as number[]) ?? []) {
+              const it = items.get(c);
+              if (typeof f.at === 'number') { deliveredRefs.set(c, f.at); if (it?.kind === 'user') it.at = f.at; }
+              pending.delete(c);
+              sentByCursor.delete(c);
+              if (f.outcome === 'discarded') discarded.add(c);
+            }
+            sortItems();
+            refresh();
+            return;
+          }
+          case 'transcript': {
+            const it = items.get(f.cursor as number);
+            if (it?.kind === 'user' && typeof f.text === 'string') { it.text = f.text; refresh(); }
+            return;
+          }
+          case 'withdrawn': {
+            const c = f.cursor as number;
+            withdrawnRefs.add(c);
+            const it = pending.get(c);
+            pending.delete(c);
+            items.delete(c);
+            const mine = sentByCursor.get(c);
+            sentByCursor.delete(c);
+            if (mine) composer.restore(mine.text, mine.images);
+            else if (it?.text) composer.restore(it.text);
+            refresh();
+            return;
+          }
+          case 'notice': {
+            const anchor = queueBox.querySelector<HTMLElement>(`[data-withdraw-cursor="${Number(f.cursor)}"]`);
+            if (anchor) { (anchor as HTMLButtonElement).disabled = false; problem(anchor, String(f.text ?? '')); }
+            else composer.setFeedback(String(f.text ?? ''));
+            return;
+          }
+          case 'ask': openAsk = typeof f.askId === 'string' ? f.askId : null; render(); return;
+          // the run's phase, the live steps and pausing change only the bottom of the thread
+          case 'phase': phase = f.phase as RunPhase; syncPhase(); renderTail(); readContext(); return;
+          case 'activity': live = Array.isArray(f.steps) ? { steps: f.steps as string[], startedAt: f.startedAt as number } : null; renderTail(); return;
+          case 'paused': paused = f.paused === true; syncPhase(); renderTail(); renderQueue(); return;
+          case 'bot': bot = typeof f.bot === 'string' && f.bot ? f.bot : bot; composer.setPlaceholder(S.placeholder(bot)); composer.setImageWarning(imagesSeen ? null : S.imagesUnseen(bot)); refresh(); return;
+          case 'draft': {
+            const text = typeof f.text === 'string' ? f.text : '';
+            const images = Array.isArray(f.images) ? f.images as WebUiImageAttachment[] : [];
+            if (text || images.length) composer.restore(text, images);
+            composer.focus();
+            return;
+          }
+        }
+      },
+    },
+  }));
+
+  syncPhase();
+  void get<{ groups?: Array<{ group: { id: string }; values?: Record<string, unknown> }> }>('/api/config', { signal: ctx.signal }).then((d) => {
+    showRing = d.groups?.find((g) => g.group.id === RING_GROUP)?.values?.[RING_KEY] === true;
+    readContext();
+  }, () => { /* the ring stays hidden */ });
+  thread.append(ui.h('div', 'chat-empty', S.connecting));
+}
+
+export const chatPage: Page = {
+  route: 'chat',
+  label: S.nav,
+  icon: 'message',
+  mount,
+};

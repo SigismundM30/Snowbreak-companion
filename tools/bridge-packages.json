@@ -1,0 +1,26 @@
+[
+  {
+    "package": "System.Memory",
+    "version": "4.5.5",
+    "source": "lib/net461/System.Memory.dll",
+    "url": "https://www.nuget.org/packages/System.Memory/4.5.5",
+    "archiveSHA256": "10f43da352a29fb2b3188e4edd4dcf5100194c8b526e4f61fe2e2b5623775a22",
+    "dllSHA256": "bf3fb84664f4097f1a8a9bc71a51dcf8cf1a905d4080a4d290da1730866e856f"
+  },
+  {
+    "package": "System.Buffers",
+    "version": "4.5.1",
+    "source": "lib/net461/System.Buffers.dll",
+    "url": "https://www.nuget.org/packages/System.Buffers/4.5.1",
+    "archiveSHA256": "c30b3dd2c7e2f4cee4b823d692fd42118309b42ab1f5007f923d329a5b0d6b12",
+    "dllSHA256": "accccfbe45d9f08ffeed9916e37b33e98c65be012cfff6e7fa7b67210ce1fefb"
+  },
+  {
+    "package": "System.Numerics.Vectors",
+    "version": "4.5.0",
+    "source": "lib/net46/System.Numerics.Vectors.dll",
+    "url": "https://www.nuget.org/packages/System.Numerics.Vectors/4.5.0",
+    "archiveSHA256": "a9d49320581fda1b4f4be6212c68c01a22cdf228026099c20a8eabefcf90f9cf",
+    "dllSHA256": "1d3ef8698281e7cf7371d1554afef5872b39f96c26da772210a33da041ba1183"
+  }
+]

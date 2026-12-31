@@ -1,0 +1,278 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="尘白桌宠 · 切换角色" Width="750" Height="687" MinWidth="470" MinHeight="430"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
+        Background="#F3F7FC" FontFamily="Microsoft YaHei UI,Segoe UI" FontSize="13"
+        FocusVisualStyle="{x:Null}" Foreground="#182F4A" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
+  <shell:WindowChrome.WindowChrome>
+    <shell:WindowChrome ResizeBorderThickness="6" CaptionHeight="42" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+  </shell:WindowChrome.WindowChrome>
+  <Window.Resources>
+    <PathGeometry x:Key="Crystal" Figures="M12,1 L12,23 M2.47,6.5 L21.53,17.5 M2.47,17.5 L21.53,6.5 M8.8,3 L12,6 L15.2,3 M8.8,21 L12,18 L15.2,21 M2.58,10.27 L6.8,9 L5.79,4.73 M18.21,19.27 L17.2,15 L21.42,13.73 M5.79,19.27 L6.8,15 L2.58,13.73 M21.42,10.27 L17.2,9 L18.21,4.73"/>
+    <LinearGradientBrush x:Key="Accent" StartPoint="0,0" EndPoint="1,1">
+      <GradientStop Color="#238CF2" Offset="0"/><GradientStop Color="#3068DB" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Ice" StartPoint="0,0" EndPoint="1,1">
+      <GradientStop Color="#D9F2FF" Offset="0"/><GradientStop Color="#EAF2FF" Offset=".52"/><GradientStop Color="#DCE8FC" Offset="1"/>
+    </LinearGradientBrush>
+    <Style x:Key="Glyph" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#44607A"/>
+      <Setter Property="Width" Value="40"/><Setter Property="Height" Value="32"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="Button">
+          <Border x:Name="Panel" Background="{TemplateBinding Background}" CornerRadius="7">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Panel" Property="Background" Value="#DFE9F5"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Panel" Property="Background" Value="#CCDEF1"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="Button" x:Key="AccentButton">
+      <Setter Property="Background" Value="{StaticResource Accent}"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="Button">
+          <Border x:Name="Panel" CornerRadius="10" Background="{TemplateBinding Background}" Padding="16,10,16,10">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Panel" Property="Background" Value="#2379E6"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Panel" Property="Background" Value="#225BC5"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Panel" Property="Opacity" Value=".6"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="TabButton" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="#4C6785"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="Tab" Background="Transparent" CornerRadius="8" Padding="12,0,12,0">
+            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tab" Property="Background" Value="#65FFFFFF"/></Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Tab" Property="Background" Value="#FFFFFFFF"/>
+              <Setter Property="Foreground" Value="#155DBE"/>
+              <Setter TargetName="Tab" Property="Effect"><Setter.Value><DropShadowEffect BlurRadius="4" Direction="270" ShadowDepth="1" Opacity=".13" Color="#1460AA"/></Setter.Value></Setter>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Tab" Property="Opacity" Value=".52"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+    <Style x:Key="RoleCard" TargetType="Button">
+      <Setter Property="Background" Value="#FEFFFF"/>
+      <Setter Property="Foreground" Value="#21344B"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Height" Value="143"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Margin="5">
+              <Grid>
+                <Border x:Name="Panel" CornerRadius="14" BorderThickness="1" BorderBrush="#E3EBF5" Background="{TemplateBinding Background}"/>
+                <Grid Margin="6,7,6,8">
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="87"/><RowDefinition Height="*"/>
+                  </Grid.RowDefinitions>
+                  <Grid Width="85" Height="85">
+                    <Ellipse Fill="{Binding Tint}"/>
+                    <TextBlock Foreground="#4486CA" FontSize="24" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center" Text="{Binding Initial}" Visibility="{Binding Missing}"/>
+                    <Ellipse RenderOptions.BitmapScalingMode="HighQuality"><Ellipse.Fill><ImageBrush ImageSource="{Binding Photo}" Viewbox="{Binding Crop}" Stretch="UniformToFill"/></Ellipse.Fill></Ellipse>
+                  </Grid>
+                  <StackPanel Grid.Row="1" Margin="1,2,1,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="Detail" Text="{Binding Detail}" FontSize="11.5" Foreground="#627994" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="Blurb" Text="{Binding Caption}" FontSize="12" Foreground="#567292" Visibility="Collapsed" TextWrapping="Wrap" LineHeight="18" LineStackingStrategy="BlockLineHeight" Margin="6,6,6,0" MaxHeight="36" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                </Grid>
+                <Border x:Name="Checked" Width="21" Height="21" CornerRadius="11" Background="#267AE8" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,8,0" Visibility="Collapsed">
+                  <Path Stroke="White" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M0,4 L3.5,7.5 L10,0.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <DataTrigger Binding="{Binding Group}" Value="Radio"><Setter TargetName="Blurb" Property="Visibility" Value="Visible"/></DataTrigger>
+              <DataTrigger Binding="{Binding Detail}" Value=""><Setter TargetName="Detail" Property="Visibility" Value="Collapsed"/></DataTrigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Panel" Property="BorderBrush" Value="#7AB6F9"/>
+                <Setter TargetName="Panel" Property="Background" Value="#F3FAFF"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Panel" Property="BorderBrush" Value="#438DDB"/>
+              </Trigger>
+              <DataTrigger Binding="{Binding Selected}" Value="True">
+                <Setter TargetName="Checked" Property="Visibility" Value="Visible"/>
+                <Setter TargetName="Panel" Property="Background" Value="#E5F1FF"/>
+                <Setter TargetName="Panel" Property="BorderBrush" Value="#2A84F2"/>
+                <Setter TargetName="Panel" Property="BorderThickness" Value="2"/>
+                <Setter Property="Foreground" Value="#125BB6"/>
+                <Setter TargetName="Detail" Property="Foreground" Value="#376BAA"/>
+              </DataTrigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Panel" Property="Background" Value="#D4E9FF"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="10"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Track x:Name="PART_Track" IsDirectionReversed="True">
+            <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+            <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+            <Track.Thumb>
+              <Thumb>
+                <Thumb.Template><ControlTemplate TargetType="Thumb">
+                  <Border x:Name="Slider" CornerRadius="4" Background="#C3D3E6" Margin="2,4" MinHeight="30"/>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Slider" Property="Background" Value="#8FB4DD"/></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate></Thumb.Template>
+              </Thumb>
+            </Track.Thumb>
+          </Track>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+  <Border Name="Shell" BorderThickness="1" BorderBrush="#D5E1EF" Background="#F3F7FC">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="49"/><RowDefinition Height="106"/><RowDefinition Height="63"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <Grid Margin="23,0,9,0">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Width="25" Height="25" Background="{StaticResource Accent}" CornerRadius="7">
+            <Path Width="18" Height="18" Stretch="Uniform" Stroke="#FFFFFF" StrokeThickness="1.55" Data="{StaticResource Crystal}" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+          </Border>
+          <TextBlock VerticalAlignment="Center" Margin="9,0,0,0" FontWeight="Bold" FontSize="15" Text="尘白桌宠"/>
+          <Rectangle Height="12" Width="1" Fill="#C9D8ED" Margin="12,0"/>
+          <TextBlock VerticalAlignment="Center" Margin="0,2,0,0" FontFamily="Bahnschrift" FontWeight="SemiBold" FontSize="12.5" Foreground="#6480A2" Text="COOPANION"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+          <Ellipse Name="Dot" Width="7" Height="7" Fill="#94A5B6"/>
+          <TextBlock Name="Status" Margin="7,0,14,0" FontSize="12" VerticalAlignment="Center" Foreground="#516D86" Text="连接中"/>
+          <Button Style="{StaticResource Glyph}" Name="Minimize" ToolTip="最小化" AutomationProperties.Name="最小化">
+            <Path Stroke="#4A6484" StrokeThickness="1.3" Data="M0,1 L12,1"/>
+          </Button>
+          <Button Style="{StaticResource Glyph}" Name="Exit" ToolTip="关闭面板" AutomationProperties.Name="关闭面板">
+            <Path Stroke="#4A6484" StrokeThickness="1.4" Data="M0,0 L11,11 M11,0 L0,11"/>
+          </Button>
+        </StackPanel>
+      </Grid>
+      <Border Grid.Row="1" CornerRadius="18" Margin="23,0" BorderThickness="1" BorderBrush="#D2E4FB">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.65">
+            <GradientStop Color="#D9F1FF" Offset="0"/><GradientStop Color="#E5F1FF" Offset=".44"/><GradientStop Color="#DCE6FF" Offset="1"/>
+          </LinearGradientBrush>
+        </Border.Background>
+        <Grid ClipToBounds="True">
+          <Grid Name="Art" HorizontalAlignment="Right" IsHitTestVisible="False" Width="285">
+            <Path Data="M0,104 L125,4 L252,104 Z" Fill="#30FFFFFF" Margin="11,0,0,0"/>
+            <Path Data="M32,104 L155,46 L260,104 Z" Fill="#45FFFFFF" Margin="11,0,0,0"/>
+            <Path Data="M0,104 L102,50 L162,104 Z" Fill="#5AFFFFFF" Margin="0,0,100,0"/>
+            <Path Width="104" Height="104" Margin="22,0,0,0" Data="{StaticResource Crystal}" Stretch="Uniform" HorizontalAlignment="Left" Stroke="#91FFFFFF" StrokeThickness="6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" RenderTransformOrigin=".5,.5">
+              <Path.RenderTransform><RotateTransform Angle="14"/></Path.RenderTransform>
+            </Path>
+            <Path Data="M9,8 L11,14 L17,16 L11,18 L9,24 L7,18 L1,16 L7,14 Z M126,68 L128,72 L132,74 L128,76 L126,80 L124,76 L120,74 L124,72 Z" Fill="#FFFFFF"/>
+          </Grid>
+          <Grid Margin="16,0,22,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="84"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Grid Width="80" Height="80">
+              <Ellipse Stroke="#FFFFFF" StrokeThickness="3" Fill="#C4E3FC"/>
+              <Path Name="NoPhoto" Data="{StaticResource Crystal}" Width="46" Height="46" StrokeThickness="4" Stretch="Uniform" Stroke="White" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+              <Ellipse Margin="3" RenderOptions.BitmapScalingMode="HighQuality"><Ellipse.Fill><ImageBrush x:Name="HeroPhoto" Stretch="UniformToFill"/></Ellipse.Fill></Ellipse>
+            </Grid>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="15,0,6,0">
+              <TextBlock Name="HeroLabel" Text="当前角色" FontSize="12" Foreground="#406289"/>
+              <TextBlock Name="HeroName" Text="正在连接桌宠" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" FontWeight="Bold" FontSize="22" Foreground="#173963"/>
+              <TextBlock Name="HeroStyle" FontSize="12.5" Foreground="#34597E" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" ToolTipService.ShowDuration="28000" Visibility="Collapsed"/>
+            </StackPanel>
+            <Button Grid.Column="2" Name="Shuffle" Style="{StaticResource AccentButton}" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="在筛选结果中随机选择角色">
+              <StackPanel Orientation="Horizontal">
+                <Path StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,3 H3 Q5,3 6,5 L10,11 Q11,13 13,13 H16 M13,10 L16,13 L13,16 M1,13 H3 Q5,13 6,11 L7,10 M9,6 L10,5 Q11,3 13,3 H16 M13,0 L16,3 L13,6" Stroke="White" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock Text="随机切换" FontSize="13"/>
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Grid>
+      </Border>
+      <Grid Grid.Row="2" Margin="23,0,23,0">
+        <Border HorizontalAlignment="Left" Background="#E2EBF8" Height="37" VerticalAlignment="Center" Padding="3" CornerRadius="10">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Name="Spr" GroupName="Mode" IsChecked="True" Style="{StaticResource TabButton}" AutomationProperties.Name="Q 版">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Q 版" VerticalAlignment="Center"/>
+                <TextBlock Name="SprCount" Margin="8,0,0,0" FontSize="12" VerticalAlignment="Center" FontFamily="Segoe UI Semibold" Opacity=".8"/>
+              </StackPanel>
+            </RadioButton>
+            <RadioButton Name="Vrm" GroupName="Mode" Style="{StaticResource TabButton}" AutomationProperties.Name="原装手办">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="原装手办" VerticalAlignment="Center"/>
+                <TextBlock Name="VrmCount" Margin="8,0,0,0" FontSize="12" VerticalAlignment="Center" FontFamily="Segoe UI Semibold" Opacity=".8"/>
+              </StackPanel>
+            </RadioButton>
+            <RadioButton Name="Radio" GroupName="Mode" Style="{StaticResource TabButton}" AutomationProperties.Name="通讯">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="通讯" VerticalAlignment="Center"/>
+                <TextBlock Name="RadioCount" Margin="8,0,0,0" FontSize="12" VerticalAlignment="Center" FontFamily="Segoe UI Semibold" Opacity=".8"/>
+              </StackPanel>
+            </RadioButton>
+          </StackPanel>
+        </Border>
+        <Border Name="SearchBox" CornerRadius="10" BorderThickness="1" Width="224" Height="35" Background="#FEFFFF" VerticalAlignment="Center" HorizontalAlignment="Right">
+          <Border.Style>
+            <Style TargetType="Border"><Setter Property="BorderBrush" Value="#DBE5F2"/>
+              <Style.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="#74B8FF"/></Trigger></Style.Triggers>
+            </Style>
+          </Border.Style>
+          <Grid Margin="10,0,4,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="23"/><ColumnDefinition Width="*"/><ColumnDefinition Width="24"/></Grid.ColumnDefinitions>
+            <Path VerticalAlignment="Center" HorizontalAlignment="Left" Data="M12,6.5 A5.5,5.5 0 1 1 1,6.5 A5.5,5.5 0 0 1 12,6.5 M10.5,10.5 L15,15" Stroke="#738CAA" StrokeThickness="1.6" StrokeEndLineCap="Round"/>
+            <TextBlock Name="Placeholder" Grid.Column="1" Text="搜索角色" FontSize="13" Margin="4,0,0,0" Foreground="#8498B0" IsHitTestVisible="False" VerticalAlignment="Center"/>
+            <TextBox Name="Search" Grid.Column="1" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Padding="2,0" MaxLength="65" Foreground="#23394F" AutomationProperties.Name="搜索角色"/>
+            <Button Name="Clear" Grid.Column="2" Width="24" Height="25" Style="{StaticResource Glyph}" Visibility="Collapsed" ToolTip="清空" AutomationProperties.Name="清空搜索">
+              <Path Data="M0,0 L8,8 M0,8 L8,0" Stroke="#6F8BA8" StrokeThickness="1.5"/>
+            </Button>
+          </Grid>
+        </Border>
+      </Grid>
+      <Border Name="RadioNotice" Grid.Row="3" CornerRadius="9" Margin="24,0,24,13" Padding="11,8" Background="#E1EEFF" Visibility="Collapsed">
+        <StackPanel Orientation="Horizontal">
+          <Path Data="M3,2 Q-3,8 3,14 M6,5 Q3,8 6,11 M14,5 Q17,8 14,11 M17,2 Q23,8 17,14 M10,8 L10,8.6" Stroke="#2C75CA" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeThickness="1.8" Margin="2,0,11,0" VerticalAlignment="Center"/>
+          <TextBlock Text="目前仅支持人设对话，还没有角色原画" Foreground="#2B5D99" FontSize="13" VerticalAlignment="Center"/>
+        </StackPanel>
+      </Border>
+      <Grid Grid.Row="4" Margin="18,-5,7,12">
+        <ScrollViewer Name="Scroll" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly" IsManipulationEnabled="True">
+          <WrapPanel Name="Cards" Orientation="Horizontal" HorizontalAlignment="Stretch"/>
+        </ScrollViewer>
+        <StackPanel Name="Empty" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Path Stroke="#A1C8EE" StrokeThickness="3" Data="{StaticResource Crystal}" Stretch="Uniform" Width="40" Height="40" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+          <TextBlock Name="EmptyText" Foreground="#58769D" FontSize="15" Margin="0,14,0,0" Text="未找到匹配的角色" TextAlignment="Center"/>
+        </StackPanel>
+      </Grid>
+      <Border Grid.Row="4" Name="Toast" Background="#E81A3552" Padding="18,10" CornerRadius="12" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="22,0,22,25" Visibility="Collapsed" IsHitTestVisible="False">
+        <TextBlock Name="Message" Foreground="#FFFFFF" TextWrapping="Wrap" TextAlignment="Center"/>
+      </Border>
+    </Grid>
+  </Border>
+</Window>
