@@ -1,0 +1,13 @@
+# 项目源文件保留各自原始换行。上游子目录沿用其自身规则。
+/开发/** -text
+/运行版源码/** -text
+/native/** -text
+/许可/** -text
+/LICENSE -text
+/docs/*.md text eol=lf
+/*.md text eol=lf
+/.github/** text eol=lf
+/.gitignore text eol=lf
+/.gitattributes text eol=lf
+/tools/*.cjs text eol=lf
+/tools/*.ps1 text eol=lf
