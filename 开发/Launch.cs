@@ -12,11 +12,15 @@ using System.Threading;
 [assembly: AssemblyVersion("0.6.1.0")]
 
 internal static class Launch {
+  internal static string Language(){
+    try{return File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,@"Coopanion\data\snow-language.txt")).Trim();}
+    catch{return "";}
+  }
   static bool Silent(string[] args){
     return args.Contains("--quiet") || args.Contains("--background");
   }
   static bool ShowWelcome(bool running,string[] args){
-    return !running && !Silent(args) && !args.Contains("--settings");
+    return Language()!="" && !running && !Silent(args) && !args.Contains("--settings");
   }
 
   static string LaunchKey(string root){
@@ -84,7 +88,7 @@ internal static class Launch {
         var start=Prepare(root,running,args);
         if(start==null)return false;
         if(!File.Exists(start.FileName) || !File.Exists(Path.Combine(root,@"形象包\snowbreak\figure.json")))
-          throw new FileNotFoundException("请把启动程序与 Coopanion、形象包文件夹放在一起。");
+          throw new FileNotFoundException("Keep the launcher next to Coopanion and the character pack.\n请把启动程序与 Coopanion、形象包文件夹放在一起。");
         Directory.CreateDirectory(start.EnvironmentVariables["TEMP"]);
         using(Process.Start(start)){}
         bool show=ShowWelcome(running,args);
@@ -104,7 +108,7 @@ internal static class Launch {
       }
       return 0;
     }catch(Exception ex){
-      if(!Silent(args))MessageBox(IntPtr.Zero,ex.Message,"尘白桌宠 · 未能启动",0x30);
+      if(!Silent(args))MessageBox(IntPtr.Zero,ex.Message,"SnowPet · Launch failed / 启动失败",0x30);
       return 1;
     }
   }

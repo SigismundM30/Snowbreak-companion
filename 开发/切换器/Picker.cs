@@ -23,10 +23,49 @@ using System.Windows.Threading;
 [assembly: AssemblyVersion("1.0.0.0")]
 
 namespace Snowbreak {
+  internal static class Local {
+    internal static readonly bool En=Read();
+    static bool Read(){
+      try{return File.ReadAllText(Path.Combine(Paths.Home,@"Coopanion\data\snow-language.txt")).Trim()=="en";}
+      catch{return false;}
+    }
+    internal static string Text(string zh,string en){return En?en:zh;}
+    static object names;
+    internal static string Display(string raw){
+      if(!En)return raw;
+      try{
+        if(names==null)names=Json.FileObject(Path.Combine(Paths.Home,@"Coopanion\resources\app\app\snow-names.json"));
+        string translated=names.Str(raw);return translated.Length>0?translated:raw;
+      }catch{return raw;}
+    }
+    internal static Window Load(Stream stream){
+      if(!En)return (Window)XamlReader.Load(stream);
+      string xml=new StreamReader(stream).ReadToEnd();
+      xml=xml.Replace("目前仅支持人设对话，还没有角色原画","Chat only. These characters use a comms terminal.");
+      xml=xml.Replace("在筛选结果中随机选择角色","Pick a random match");
+      xml=xml.Replace("未找到匹配的角色","No matching characters");
+      xml=xml.Replace("搜索角色","Search characters");
+      xml=xml.Replace("当前角色","Current character");
+      xml=xml.Replace("切换角色","Switch character");
+      xml=xml.Replace("正在连接桌宠","Connecting…");
+      xml=xml.Replace("清空搜索","Clear search");
+      xml=xml.Replace("尘白桌宠","Snowbreak");
+      xml=xml.Replace("连接中","Connecting");
+      xml=xml.Replace("原装手办","Figures");
+      xml=xml.Replace("最小化","Minimize");
+      xml=xml.Replace("随机切换","Shuffle");
+      xml=xml.Replace("Q 版","Chibis");
+      xml=xml.Replace("关闭面板","Close");
+      xml=xml.Replace("通讯","Comms");
+      xml=xml.Replace("清空","Clear");
+      return (Window)XamlReader.Parse(xml);
+    }
+  }
+
   internal sealed class Role : INotifyPropertyChanged {
     public string Id {get;private set;}
     public string Group {get;private set;}
-    public string GroupName {get{return Group=="Radio"?"通讯":Group=="Vrm"?"原装手办":"Q 版";}}
+    public string GroupName {get{return Group=="Radio"?Local.Text("通讯","Comms"):Group=="Vrm"?Local.Text("原装手办","Figures"):Local.Text("Q 版","Chibis");}}
     public string Persona {get;private set;}
     public string OneLine {get;private set;}
     public string Caption {get;private set;}
@@ -92,7 +131,7 @@ namespace Snowbreak {
     }
 
     public Role(object row,object catalog,Dictionary<string,BitmapSource> sheets) {
-      Id=row.Str("id");Name=row.Str("name").Trim();
+      Id=row.Str("id");Name=Local.Display(row.Str("name").Trim());
       string type=row.Str("type");
       Group=type=="radio"?"Radio":type=="vrm" || type=="" && row.Str("file").EndsWith(".vrm",StringComparison.OrdinalIgnoreCase)?"Vrm":"Spr";
       var split=Name.Split(new[]{'·','・'},2);
@@ -103,6 +142,10 @@ namespace Snowbreak {
       Persona=catalog.Field(role).Str("style").Trim();
       if(Persona=="" && (role=="克罗瑞娜"||role=="克罗瑞纳")) {
         Persona=catalog.Field(role=="克罗瑞纳"?"克罗瑞娜":"克罗瑞纳").Str("style").Trim();
+      }
+      if(Local.En){
+        if(Group=="Radio")Title=Local.Display(role);
+        Persona=Group=="Radio"?"Comms terminal":Name;
       }
       Caption=OneLine=Sentence(Persona);
       if(Caption.Length>12 && Caption.Length<=23) {
@@ -149,7 +192,7 @@ namespace Snowbreak {
 
     public Picker() {
       using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Picker.xaml"))
-        win=(Window)XamlReader.Load(stream);
+        win=Local.Load(stream);
       search=Ui<TextBox>("Search"); cards=Ui<WrapPanel>("Cards"); scroll=Ui<ScrollViewer>("Scroll");
       win.Width=Math.Min(win.Width,SystemParameters.WorkArea.Width-32);
       win.Height=Math.Min(win.Height,SystemParameters.WorkArea.Height-36);
@@ -163,7 +206,7 @@ namespace Snowbreak {
       Ui<Button>("Exit").Click+=delegate{win.Close();};
       Ui<Button>("Shuffle").Click+=delegate{
         var options=visible.Where(r=>r.Id!=current.Active).ToList();
-        if(options.Count==0){Notify("没有其他匹配的角色");return;}
+        if(options.Count==0){Notify(Local.Text("没有其他匹配的角色","No other matches"));return;}
         Role choice=options[random.Next(options.Count)];
         buttons[roles.IndexOf(choice)].BringIntoView();
         Change(choice);
@@ -230,7 +273,7 @@ namespace Snowbreak {
           buttons.Add(button);
 
         }
-      } catch (Exception) { Notify("无法读取角色列表，请检查形象包"); }
+      } catch (Exception) { Notify(Local.Text("无法读取角色列表，请检查形象包","Could not read the character pack.")); }
       foreach(var group in groups) {
         var tab=Ui<RadioButton>(group);
         tab.IsEnabled=roles.Any(r=>r.Group==group);
@@ -260,13 +303,13 @@ namespace Snowbreak {
       }
       foreach(var pair in counts)Label(pair.Key+"Count").Text=pair.Value.ToString();
       Ui<Border>("RadioNotice").Visibility=group=="Radio"?Visibility.Visible:Visibility.Collapsed;
-      Label("Placeholder").Text=group=="Vrm"?"搜索角色或服装":"搜索角色";
+      Label("Placeholder").Text=group=="Vrm"?Local.Text("搜索角色或服装","Search characters or outfits"):Local.Text("搜索角色","Search characters");
       Resize();
       Label("Placeholder").Visibility=search.Text.Length==0?Visibility.Visible:Visibility.Collapsed;
       Ui<Button>("Clear").Visibility=search.Text.Length==0?Visibility.Collapsed:Visibility.Visible;
       Ui<Button>("Shuffle").IsEnabled=visible.Count>0;
       Ui<StackPanel>("Empty").Visibility=visible.Count==0?Visibility.Visible:Visibility.Collapsed;
-      Label("EmptyText").Text=roles.Count==0?"没有可用的角色，按 F5 重新加载":"未找到匹配的角色";
+      Label("EmptyText").Text=roles.Count==0?Local.Text("没有可用的角色，按 F5 重新加载","No characters available. Press F5 to retry."):Local.Text("未找到匹配的角色","No matching characters");
       scroll.ScrollToTop();
     }
 
@@ -308,15 +351,15 @@ namespace Snowbreak {
       }
       foreach(var item in roles)item.Selected=state.Connected&&item==role;
       if(!state.Connected) {
-        Status("未启动",Color.FromRgb(157,172,192));
-        Hero("选择角色后自动启动","今天想和谁一起？",null);
+        Status(Local.Text("未启动","Offline"),Color.FromRgb(157,172,192));
+        Hero(Local.Text("选择角色后自动启动","Pick a character to start"),Local.Text("今天想和谁一起？","Who will join you today?"),null);
       } else if(!state.PackAvailable) {
-        Status("未加载",Color.FromRgb(237,161,33));
-        Hero("未找到尘白形象包","请重启桌宠",null);
+        Status(Local.Text("未加载","Not loaded"),Color.FromRgb(237,161,33));
+        Hero(Local.Text("未找到尘白形象包","Character pack missing"),Local.Text("请重启桌宠","Restart the app"),null);
       } else {
-        Status("已连接",Color.FromRgb(22,187,145));
-        if(role!=null) Hero("当前角色 · "+role.GroupName,role.Group=="Radio"?role.Title:role.Name,role);
-        else Hero("选择下方角色切换","当前使用其他形象",null);
+        Status(Local.Text("已连接","Connected"),Color.FromRgb(22,187,145));
+        if(role!=null) Hero(Local.Text("当前角色 · ","Current · ")+role.GroupName,role.Group=="Radio"?role.Title:role.Name,role);
+        else Hero(Local.Text("选择下方角色切换","Choose a character below"),Local.Text("当前使用其他形象","Other appearance active"),null);
       }
     }
     void Notify(string text,int milliseconds=2600) {
@@ -339,8 +382,8 @@ namespace Snowbreak {
       if(closed)return;
       selectedPage=true;
       pending=role;
-      Status(current.Connected?"切换中":"启动中",Color.FromRgb(38,125,236));
-      Hero(current.Connected?"正在切换":"正在启动桌宠",role.Name,role);
+      Status(current.Connected?Local.Text("切换中","Switching"):Local.Text("启动中","Starting"),Color.FromRgb(38,125,236));
+      Hero(current.Connected?Local.Text("正在切换","Switching"):Local.Text("正在启动桌宠","Starting the app"),role.Name,role);
       if(changing)return;
       changing=true;
       try {
@@ -355,7 +398,7 @@ namespace Snowbreak {
           catch(Exception ex) {
             if(pending==null&&!closed) {
               Update(current);
-              Notify(ex is IOException?ex.Message:"无法切换角色，请确认桌宠已运行",4500);
+              Notify(ex is IOException?ex.Message:Local.Text("无法切换角色，请确认桌宠已运行","Could not switch. Check that the app is running."),4500);
             }
           }
         }
@@ -373,7 +416,7 @@ namespace Snowbreak {
         var picker=new Picker();
         return app.Run(picker.Window);
       } catch(Exception err) {
-        MessageBox.Show("角色面板无法启动。\n"+err.GetBaseException().Message,"尘白桌宠",MessageBoxButton.OK,MessageBoxImage.Warning);
+        MessageBox.Show(Local.Text("角色面板无法启动。\n","Could not open the character picker.\n")+err.GetBaseException().Message,Local.Text("尘白桌宠","Snowbreak"),MessageBoxButton.OK,MessageBoxImage.Warning);
         return 2;
       }
     }

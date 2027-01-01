@@ -75,6 +75,12 @@ function reaction(id,role,settings){
   const actions=moves[settings.mapping[id]||event.mood].slice(1);
   const i=['mouseGreeting','windowPeek','drop'].indexOf(id);
   let line=settings.lines[id];
+  if(!line && process.env.SNOWPET_LANG==='en'){
+    const greeting={芬妮:'Darling, did you miss me?',辰星:'My love, I am here.',妮塔:'Hey, buddy! Need a hand?',薇蒂雅:'Am I in frame, Adjutant?',晴:'Standing by, Adjutant.',胧嫣:'Here to see me, Adjutant?',克罗瑞纳:'Good to see you, Adjutant!'};
+    const message={mouseGreeting:greeting[role]||'Hey, Adjutant!',windowPeek:'Mind if I peek around the corner?',drop:'Got it! Your file will stay right where it is.',fileImage:'A new picture appeared on your desktop.',fileDoc:'There is a new document on your desktop.',fileMedia:'A new media file just appeared.',fileOther:'A new file appeared on your desktop.',fileBatch:'Several files just arrived on your desktop.',qqReply:'Your QQ window is flashing.'};
+    line=message[id]||'Over here!';
+    if(role==='芬妮'&&i!==0)line='Darling! '+line;
+  }
   if(!line && i>=0)line=(voices[role]||voices.里芙)[i];
   if(!line){
     const msg=notices[id];

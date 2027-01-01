@@ -88,7 +88,9 @@ internal sealed class Welcome : Form {
             g.DrawString(glyph,latin,blue,x,72,format);
             x+=g.MeasureString(glyph,latin,100,format).Width+2.6f;
           }
-          for(int i=0;i<4;i++)g.DrawString("尘白桌宠"[i].ToString(),heading,dark,46+i*53,99,format);
+          if(Launch.Language()=="en"){
+            using(var title=new Font("Segoe UI",38,FontStyle.Bold,GraphicsUnit.Pixel))g.DrawString("SnowPet",title,dark,46,103,format);
+          }else for(int i=0;i<4;i++)g.DrawString("尘白桌宠"[i].ToString(),heading,dark,46+i*53,99,format);
           g.FillRectangle(blue,50,177,43,2);
           g.FillRectangle(bright,94,177,8,2);
           using(var line=new Pen(Color.FromArgb(83,blue.Color),1))g.DrawLine(line,105,178,252,178);
@@ -99,7 +101,7 @@ internal sealed class Welcome : Form {
             g.DrawArc(pen,51,253,10,10,0,180);
             g.DrawLine(pen,56,250,56,254);
           }
-          g.DrawString("点击跳过",tip,muted,69,246,format);
+          g.DrawString(Launch.Language()=="en"?"Click to skip":"点击跳过",tip,muted,69,246,format);
         }
       }
       return result;

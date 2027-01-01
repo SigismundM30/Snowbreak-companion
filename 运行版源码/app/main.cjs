@@ -332,6 +332,14 @@ const updateLine = () => updateStep && { phase: updateStep.phase, version: updat
 
 /** The app language, set once the app is ready (see the module header). */
 let language = 'en';
+const localeChoice=require('./snow-language.cjs');
+const tr=(cn,en)=>language==='en'?en:cn;
+function switchLanguage(){
+  const code=localeChoice.ask(dialog,language,true);
+  if(!code||code===language)return;
+  app.relaunch({args:['--snow-language='+code]});
+  app.quit();
+}
 const T = () => textOf(language);
 
 const consoleUrl = (path = '') => (core.port ? `http://127.0.0.1:${core.port}/${path}` : null);
@@ -647,7 +655,7 @@ function openSnowGuide(automatic) {
     });
   } catch (err) {
     console.warn('[snow-guide] cannot open',err.message);
-    if (!automatic) dialog.showErrorBox('新手指引','未能打开指引，请检查桌宠程序是否完整。');
+    if (!automatic) dialog.showErrorBox(tr('新手指引','Quick start'),tr('未能打开指引，请检查桌宠程序是否完整。','Could not open the guide. Check your installation.'));
   }
 }
 function firstSnowGuide() {
@@ -657,14 +665,15 @@ function firstSnowGuide() {
 function trayItems() {
   const t = T(), running = core.state === 'running';
   return [
-    { label: '尘白桌宠设置…', click: openSnowSettings },
-    { label: '新手指引', click: () => openSnowGuide(false) },
-    { label: '尘白 · 切换角色', click: () => void shell.openPath(join(PROGRAM_DIR, '..', '切换角色.exe')) },
-    { label: '趣味交互 · SO1', click: () => require('./snow-fun/panel-main.cjs').open() },
-    { label: '实时陪伴', click: openLive },
-    ...(snowLive.status().running ? [{label:'停止实时陪伴',click:()=>snowLive.stop()}]:[]),
-    { label: '看屏反馈', click: () => void shell.openPath(join(PROGRAM_DIR, '..', '看屏反馈.exe')) },
-    { label: '连接模型 / API', click: () => openSettings('#/home') },
+    { label: 'Language / 语言…', click: switchLanguage },
+    { label: tr('尘白桌宠设置…','Snowbreak settings…'), click: openSnowSettings },
+    { label: tr('新手指引','Quick start'), click: () => openSnowGuide(false) },
+    { label: tr('尘白 · 切换角色','Switch character'), click: () => void shell.openPath(join(PROGRAM_DIR, '..', '切换角色.exe')) },
+    { label: tr('趣味交互 · SO1','Interactions · SO1'), click: () => require('./snow-fun/panel-main.cjs').open() },
+    { label: tr('实时陪伴','Live Companion'), click: openLive },
+    ...(snowLive.status().running ? [{label:tr('停止实时陪伴','Stop Live Companion'),click:()=>snowLive.stop()}]:[]),
+    { label: tr('看屏反馈','Screen feedback'), click: () => void shell.openPath(join(PROGRAM_DIR, '..', '看屏反馈.exe')) },
+    { label: tr('连接模型 / API','Connect a model / API'), click: () => openSettings('#/home') },
     { type: 'separator' },
     { label: t.trayOpenSettings, click: () => openSettings() },
     { label: petOnDesktop ? t.trayHidePet : t.trayShowPet, enabled: running, click: () => void togglePet().catch(() => { /* Core went away meanwhile */ }) },
@@ -687,7 +696,7 @@ async function popupTray() {
 
 function refreshTray() {
   if (!tray) return;
-  tray.setToolTip(clickThrough ? T().trayClickThroughTip : '尘白桌宠 · Coopanion');
+  tray.setToolTip(clickThrough ? T().trayClickThroughTip : tr('尘白桌宠 · Coopanion','Snowbreak · Coopanion'));
   if (LINUX) tray.setContextMenu(Menu.buildFromTemplate(trayItems()));
 }
 
@@ -695,6 +704,10 @@ function refreshTray() {
 function followLanguage(next) {
   if (typeof next !== 'string' || next === language) return;
   language = next;
+  if(localeChoice.valid(next)){
+    try {localeChoice.remember(userData,next)}catch {core.warn('Unable to save language preference')}
+    process.env.SNOWPET_LANG=core.opts.env.SNOWPET_LANG=next;
+  }
   refreshTray();
   if (settings && consoleUrl()) settings.webContents.reload();
 }
@@ -889,6 +902,9 @@ function openSnowSettings() {
 // only the settings window's preload sends this, from its main frame
 ipcMain.on('settings:theme', (_e, theme) => applySettingsTheme(settings, theme));
 
+ipcMain.on('settings:english-names', e=>{
+  e.returnValue=language==='en'?{...require('./snow-names.json'),...require('./snow-actions.json')}:{};
+});
 ipcMain.on('settings:language', (e) => { e.returnValue = language; });
 // start at login, shown in the settings window's 通用 section of a packaged app; null where it cannot be set
 ipcMain.on('settings:login-item', (e, on) => {
@@ -903,9 +919,22 @@ app.whenReady().then(() => {
   settingsSession.protocol.handle('http', serveWindow);
   keepRemoteOut(settingsSession);
   app.setAppUserModelId(APP_ID);
-  const system = systemLanguage(app);
-  core.opts.env.COOPANION_SYSTEM_LANGUAGE = system;
-  language = configuredLanguage(join(userData, 'home')) ?? system;
+  const preferred=configuredLanguage(join(userData,'home')) ?? systemLanguage(app);
+  const current=localeChoice.saved(userData);
+  const requested=process.argv.find(x=>x.startsWith('--snow-language='))?.split('=')[1];
+
+  const choice=localeChoice.valid(requested)?requested:current||
+    localeChoice.ask(dialog,preferred);
+  if(!choice){app.exit(0);return;}
+  try {
+    localeChoice.select(userData,choice);
+  } catch {
+    dialog.showErrorBox('Snowbreak Desktop Companion','Cannot update language. Check the portable folder and config.json.\n无法保存语言，请检查目录权限和配置文件。');
+    app.exit(1);return;
+  }
+  language=choice;
+  process.env.SNOWPET_LANG=core.opts.env.SNOWPET_LANG=choice;
+  core.opts.env.COOPANION_SYSTEM_LANGUAGE=choice;
   if (askStranded && askRestoreStranded()) return;
   if (WINDOWS_INSTALL) {
     const failure = takeInstallerFailure(PROGRAM_DIR);

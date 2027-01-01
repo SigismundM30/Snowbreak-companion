@@ -704,6 +704,7 @@ namespace Snowbreak.Live {
   }
   internal void Prepare(Seat seat,MatchReader.Cue cue){
    if(cue==null || cue.Chosen!=null)return;
+   if(LiveEnglish.Enabled){LiveEnglish.Prepare(seat,cue,Profile(seat).Turn);return;}
    VoiceCard card;if(!Cards.TryGetValue(seat.Role,out card))return;
    var options=cue.Priority==1?FromModel(card,cue):Lines(card,cue.Kind,cue.Line??"",seat);
    var r=Profile(seat);

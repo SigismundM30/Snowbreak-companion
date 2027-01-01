@@ -217,7 +217,7 @@ namespace Snowbreak.Live {
           if(raw.Contains("uncertain"))return new Reaction();
           var r=Mind.Decode(raw,game,"",actor);
           if(!r.Valid || CastVoice.TakesCredit(r.Line) || System.Text.RegularExpressions.Regex.IsMatch(r.Line+r.Event,
-             @"视角切换|切换视角|镜头切换|专注感拉满|感觉很专注|专注得让人屏息|真干脆|得分|占领|阵亡|受伤|命中|爆头|击杀|连杀|淘汰|胜利|战败|分界线|色块|点击|按键|账号|弹窗|进度条加载|[A-Za-z0-9]"))continue;
+             @"视角切换|切换视角|镜头切换|专注感拉满|感觉很专注|专注得让人屏息|真干脆|得分|占领|阵亡|受伤|命中|爆头|击杀|连杀|淘汰|胜利|战败|分界线|色块|点击|按键|账号|弹窗|进度条加载|"+(LiveEnglish.Enabled?"[0-9]":"[A-Za-z0-9]")))continue;
           if(game && System.Text.RegularExpressions.Regex.IsMatch(r.Line+r.Event,@"显卡|帧率|帧数|温度|占用率|处理器|延迟|内存|显存|任务栏|桌宠|右下角的小人|新添的字|这行字|这段文字|读屏|计时器|时间变了|性能监控|状态栏|数字变|时间在走"))continue;
           if(!doc && System.Text.RegularExpressions.Regex.IsMatch(r.Line+r.Event,@"击倒|击中|打死|炸死|炸毁|掉血|手雷击|战绩|拿下人头|打败敌|赢了|输了"))continue;
           // Small models often echo the addressee at the start of every reply.
@@ -434,7 +434,7 @@ namespace Snowbreak.Live {
         act.Line=cue.Line;act.Mood=cue.Mood;
       }
       bool sent=await pet.Speak(seat,act.Mood,act.Line,stop,cfg.Stage?(game?"game":"write"):"");
-      Say("预演结束",sent?"已在桌宠气泡显示，未采集桌面":"桌宠正在忙，本次只在这里预览",Mind.Moods[act.Mood]+"   "+act.Line);
+      Say("预演结束",sent?"已在桌宠气泡显示，未采集桌面":"桌宠正在忙，本次只在这里预览",(LiveEnglish.Enabled?act.Mood:Mind.Moods[act.Mood])+"   "+act.Line);
     }
   }
 }

@@ -58,7 +58,8 @@ try {
     Invoke-BuildStep $maker @()
     $gui=$common+@('/target:winexe',"/win32icon:$icon")
     Invoke-BuildStep $csc ($gui+@("/win32manifest:$dev\Launcher.manifest",'/r:System.Windows.Forms.dll','/r:System.Drawing.dll',"/resource:$Artwork,Snowbreak.Lyfe.jpg","/out:$run\启动桌宠.exe","$dev\Launch.cs","$dev\Welcome.cs"))
-    if ($Target -eq 'All'){
+    Copy-Item -LiteralPath "$run\启动桌宠.exe" -Destination "$run\Start SnowPet.exe" -Force
+    if ($Target -in 'All','Launcher'){
       Invoke-BuildStep $csc ($gui+$wpf+@("/win32manifest:$dev\切换器\Picker.manifest","/resource:$dev\切换器\Picker.xaml,Picker.xaml","/out:$run\切换角色.exe","$dev\切换器\Pet.cs","$dev\切换器\Picker.cs"))
       Invoke-BuildStep $csc ($gui+$wpf+@('/r:System.Net.WebSockets.dll','/r:System.Net.WebSockets.Client.dll',"/resource:$dev\看屏反馈\Panel.xaml,Panel.xaml","/win32manifest:$dev\看屏反馈\Panel.manifest","/out:$run\看屏反馈.exe","$dev\看屏反馈\Desktop.cs","$dev\看屏反馈\Panel.cs"))
     }

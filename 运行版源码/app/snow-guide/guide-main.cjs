@@ -4,6 +4,8 @@ const {join}=require('node:path');
 const {pathToFileURL}=require('node:url');
 const fs=require('node:fs');
 const page=join(__dirname,'index.html');
+const english=process.env.SNOWPET_LANG==='en';
+const pageUrl=pathToFileURL(page).href+(english?'?lang=en':'');
 let current=null, shown=false;
 function seen(file){
   try{return JSON.parse(fs.readFileSync(file,'utf8')).shown===true;}catch{return false;}
@@ -22,7 +24,7 @@ function remember(file){
 function own(e){
   return !!current && !current.win.isDestroyed() &&
     e.sender===current.win.webContents && e.senderFrame===e.sender.mainFrame &&
-    e.senderFrame.url===pathToFileURL(page).href;
+    e.senderFrame.url===pageUrl;
 }
 ipcMain.on('snow-guide:mounted',e=>{
   if(!own(e) || current.mounted)return;
@@ -49,7 +51,7 @@ exports.open=opts=>{
   const win=new BrowserWindow({
     width:Math.min(818,area.width-28),height:Math.min(642,area.height-58),
     useContentSize:true,minWidth:Math.min(490,area.width-28),minHeight:Math.min(420,area.height-58),
-    title:'尘白桌宠 · 新手指引',icon:opts.icon,autoHideMenuBar:true,show:false,backgroundColor:'#f5f9ff',
+    title:english?'Snowbreak · Getting Started':'尘白桌宠 · 新手指引',icon:opts.icon,autoHideMenuBar:true,show:false,backgroundColor:'#f5f9ff',
     webPreferences:{preload:join(__dirname,'preload.cjs'),partition:'snow-guide',sandbox:true,
       contextIsolation:true,nodeIntegration:false,spellcheck:false}
   });
@@ -68,5 +70,5 @@ exports.open=opts=>{
   const fail=()=>{if(!win.isDestroyed() && !session.visible)win.destroy();};
   const timer=setTimeout(fail,15000);
   win.once('closed',()=>{clearTimeout(timer);if(current===session)current=null;});
-  win.loadFile(page).catch(fail);
+  win.loadURL(pageUrl).catch(fail);
 };

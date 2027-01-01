@@ -1,4 +1,6 @@
-# 尘白桌宠
+# 尘白桌宠 · Snowbreak Desktop Companion
+
+**[English guide](README.en.md) · [Download for Windows](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.6.0) · 简体中文**
 
 **在桌面上给里芙换身衣服，给芬妮送块蛋糕，或者让她看看你刚做好的图表。**
 
@@ -6,11 +8,13 @@
 
 [下载与安装](#下载与安装) · [体验实时陪伴](#体验实时陪伴) · [图文教程](docs/guide/README.md) · [使用指南](docs/使用指南.md) · [构建源码](docs/构建指南.md) · [参与开发](CONTRIBUTING.md) · [许可与来源](docs/第三方说明.md)
 
-## v0.5.2 覆盖更新
+## v0.6.0 中英双语版
 
-[下载 v0.5.2 更新包](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.2) · [查看变更记录](CHANGELOG.md)
+[下载累计更新包](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.6.0/SnowPet-v0.6.0-update-win-x64.zip) · [双语发布页](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.6.0) · [变更记录](CHANGELOG.md)
 
-已有 v0.5.1 请先从托盘退出，备份原目录，再将补丁解压到临时目录。将「覆盖文件」里的四项复制到「启动桌宠.exe」旁，合并目录并替换同名文件。保留原来的 Coopanion/data。首次使用请先按下方步骤安装 v0.5.1，再覆盖更新。
+首次启动选择简体中文或 English。右键托盘图标点「Language / 语言…」可随时切换并重启。自定义名称和已有对话保留原文。
+
+![中文版角色与动作设置](docs/zh.png)
 
 晴、克罗瑞娜、薇蒂雅、妮塔和胧嫣现在可以用人形在桌面活动。更新包含 11 套新造型，改善了掉头时的身体朝向、脸型、长发和头饰跟随，也调整了聊天与读屏时的称呼。
 
@@ -30,19 +34,11 @@
 
 运行环境为 **Windows 64 位系统和 .NET Framework 4.8**。普通使用不需要配置开发环境。
 
-1. 进入仓库的 **Releases**，找到 `v0.5.1`。如果 **Assets** 提供 Windows 运行包，下载下列五个分卷，放在同一个文件夹，保留原名和数字后缀。
-2. 用 [7-Zip](https://www.7-zip.org/) 打开第一卷 `.001` 并解压，其他卷会自动读取。请选有写入权限的目录。分卷与解压结果放在同一块盘时，建议预留 **20 GB 以上**。
-3. 在解压后的文件夹里双击 **启动桌宠.exe**。首次正常启动会打开新手指引。桌宠运行时，再次双击启动器即可进入设置。
+**已有 v0.5.1 或 v0.5.2** 请从托盘退出桌宠，备份原目录，直接从第 2 步开始。
 
-~~~text
-SnowPet-v0.5.1-win-x64.zip.001
-SnowPet-v0.5.1-win-x64.zip.002
-SnowPet-v0.5.1-win-x64.zip.003
-SnowPet-v0.5.1-win-x64.zip.004
-SnowPet-v0.5.1-win-x64.zip.005
-~~~
-
-`SnowPet-v0.5.1-source.zip` 和 GitHub 的 **Source code** 都是开发资料，不包含运行程序、角色图包或本地模型。若当前只有源码附件，表示这个 Release 暂未提供完整运行包。下载后可用 `SHA256SUMS.txt` [核对分卷](docs/使用指南.md#核对分卷)。
+1. 新用户先下载 [v0.5.1 完整版](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.1) 的五个分卷 [.001](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.001) · [.002](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.002) · [.003](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.003) · [.004](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.004) · [.005](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.005)。保留文件名，放在一起，用 [7-Zip](https://www.7-zip.org/) 打开第一卷 .001 并解压到可写目录。建议预留 20 GB 以上空间。
+2. [下载 v0.6.0 累计更新包](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.6.0/SnowPet-v0.6.0-update-win-x64.zip)，单独解压，把 **Update 文件夹里面的全部内容** 复制到「尘白桌宠」内，与「启动桌宠.exe」同级。合并目录并替换同名文件，保留 Coopanion/data。无需另装 v0.5.2。
+3. 双击 **启动桌宠.exe**，选择 **简体中文**。以后右键托盘图标，点 **Language / 语言…** 即可切换并重启。两个启动器打开的是同一套程序和档案。
 
 **桌宠找不到了？** 在任务栏通知区域展开隐藏图标，右键 **Coopanion**，检查桌宠是否已显示。若角色看得到却点不到，请检查鼠标穿透。
 

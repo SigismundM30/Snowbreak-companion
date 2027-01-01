@@ -38,5 +38,6 @@ if (ipcRenderer.sendSync('settings:update').auto) {
 }
 
 contextBridge.exposeInMainWorld('snowDesktop', {
+  names: ipcRenderer.sendSync('settings:english-names'),
   invoke: (key, value) => ipcRenderer.invoke('settings:snow', key, value),
 });

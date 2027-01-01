@@ -30,7 +30,7 @@ async function snowPickSnack(key,label){
   const note=document.createElement('div');
   note.setAttribute('role','status');
   note.dataset.snowSnack='busy';
-  note.textContent=label+'没送出，等她空闲再试一次吧';
+  note.textContent=language()==='en'?'Could not serve '+label+'. Try again when she is free.':label+'没送出，等她空闲再试一次吧';
   Object.assign(note.style,{position:'fixed',zIndex:'1000',pointerEvents:'none',
     fontSize:'14px',lineHeight:'1.5',padding:'7px 12px',borderRadius:'12px',
     maxWidth:'calc(100vw - 16px)',background:'#163652',color:'#fff'});
@@ -50,6 +50,7 @@ function snowDeskRail(rail,confirmQuit){
   const strip=document.createElement('div');
   strip.className='snow-strip';
   function item(key,label){
+    if(language()==='en')label=({avoid:'Move',home:'Home',live:'Live',tray:'Snacks',meat:'Steak',veg:'Greens',dumpling:'Dumpling',cake:'Cake',coffee:'Coffee',back:'Back'})[key]||label;
     const b=document.createElement('button');
     b.type='button';b.setAttribute('role','menuitem');
     b.setAttribute('aria-label',label);

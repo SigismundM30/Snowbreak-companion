@@ -19,7 +19,8 @@ namespace Snowbreak.Live {
         running=token!=null, stopping=token!=null && token.IsCancellationRequested,
         sample=opt==null?-1:opt.Sample,mode=opt==null?0:opt.Mode,power=opt==null?2:opt.Power,
         pin=opt!=null && opt.Pin,stage=opt==null || opt.Stage,
-        state,detail,role,speech,source,summary,profile,shown,seq
+        state=LiveEnglish.Text(state),detail=LiveEnglish.Text(detail),role=LiveEnglish.Name(role),
+        speech=LiveEnglish.Text(speech),source=LiveEnglish.Text(source),summary=LiveEnglish.Text(summary),profile=LiveEnglish.Text(profile),shown,seq
       });
     }
     public static string Read(){lock(gate)return Status();}

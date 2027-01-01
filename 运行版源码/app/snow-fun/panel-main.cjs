@@ -29,12 +29,13 @@ handle('preview',(id,settings)=>{
 app.once('before-quit',()=>{clearTimeout(expire);clearPreview();});
 exports.open=()=>{
   if(panel){if(panel.isMinimized())panel.restore();panel.show();panel.focus();return;}
-  panel=new BrowserWindow({title:'尘白桌宠 · 趣味交互',width:690,height:640,minWidth:530,minHeight:510,
+  const english=process.env.SNOWPET_LANG==='en';
+  panel=new BrowserWindow({title:english?'Snowbreak · Interactions':'尘白桌宠 · 趣味交互',width:690,height:640,minWidth:530,minHeight:510,
     useContentSize:true,show:false,autoHideMenuBar:true,backgroundColor:'#f3f7fc',
     webPreferences:{preload:join(__dirname,'panel-preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,partition:'snow-fun-ui'}});
   panel.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   panel.webContents.on('will-navigate',e=>e.preventDefault());
   panel.once('ready-to-show',()=>panel?.show());
   panel.on('closed',()=>{panel=null;});
-  panel.loadFile(join(__dirname,'panel.html')).catch(()=>panel?.close());
+  panel.loadFile(join(__dirname,'panel.html'),english?{query:{lang:'en'}}:{}).catch(()=>panel?.close());
 };

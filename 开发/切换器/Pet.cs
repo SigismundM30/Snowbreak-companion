@@ -108,7 +108,7 @@ namespace Snowbreak {
       }
       using (var response=(HttpWebResponse)req.GetResponse()) {
         if (response.StatusCode!=HttpStatusCode.OK || !response.ContentType.StartsWith("application/json",StringComparison.OrdinalIgnoreCase))
-          throw new IOException("桌宠没有返回有效数据");
+          throw new IOException(Local.Text("桌宠没有返回有效数据","Invalid response from the app"));
         using(var stream=new StreamReader(response.GetResponseStream(), Encoding.UTF8)) return Json.Parse(stream.ReadToEnd());
       }
     }
@@ -118,7 +118,7 @@ namespace Snowbreak {
     }
     static object Pack(int port) {
       var manifests=Request(port,"/api/figures") as object[];
-      if (manifests==null) throw new IOException("未获取到形象列表");
+      if (manifests==null) throw new IOException(Local.Text("未获取到形象列表","Could not load the character list"));
       return manifests.FirstOrDefault(x=>x.Str("id")=="snowbreak" && x.Str("base")=="/packs/snowbreak/");
     }
 
@@ -144,7 +144,7 @@ namespace Snowbreak {
     public PetState EnsureReady(CancellationToken cancel) {
       var state=Check();
       if (!state.Connected && !Started()) {
-        if (!File.Exists(Paths.Launcher)) throw new IOException("找不到同目录下的「启动桌宠.exe」");
+        if (!File.Exists(Paths.Launcher)) throw new IOException(Local.Text("找不到同目录下的「启动桌宠.exe」","Launcher missing. Extract all the update files."));
         cancel.ThrowIfCancellationRequested();
         using(var child=Process.Start(new ProcessStartInfo(Paths.Launcher,"--quiet"){WorkingDirectory=Paths.Home,UseShellExecute=false})) {}
       }
@@ -153,7 +153,7 @@ namespace Snowbreak {
         if (cancel.WaitHandle.WaitOne(400)) cancel.ThrowIfCancellationRequested();
         state=Check();
       }
-      if(!state.Connected) throw new IOException("连接超时，请检查桌宠是否正在运行");
+      if(!state.Connected) throw new IOException(Local.Text("连接超时，请检查桌宠是否正在运行","Connection timed out. Is the app running?"));
       return state;
     }
 
@@ -162,23 +162,23 @@ namespace Snowbreak {
       int port=knownPort, pid=knownPid;
       var pack=Pack(port);
       packReady=pack!=null;
-      if (!packReady) throw new IOException("未加载尘白形象包，请通过「启动桌宠」重新启动");
+      if (!packReady) throw new IOException(Local.Text("未加载尘白形象包，请通过「启动桌宠」重新启动","Restart with Start SnowPet.exe to load the character pack."));
       bool supported=pack.Items("axes").SelectMany(axis=>axis.Items("options")).Any(x=>x.Str("id")==id)
                      ||pack.Items("presets").Any(x=>x.Str("id")==id);
-      if(!supported) throw new IOException("此角色尚未加载，请重启桌宠");
+      if(!supported) throw new IOException(Local.Text("此角色尚未加载，请重启桌宠","Restart the app to load this character."));
       var skin=Request(port,"/api/state").Field("skin") as JsonObject;
-      if (skin==null || Owner()!=pid || !OwnPorts(pid).Contains(port)) throw new IOException("桌宠正在重启，请稍后重试");
+      if (skin==null || Owner()!=pid || !OwnPorts(pid).Contains(port)) throw new IOException(Local.Text("桌宠正在重启，请稍后重试","Restarting. Try again shortly."));
       cancel.ThrowIfCancellationRequested();
       if(skin.Str("figure")!="snowbreak" || skin.Str("scheme")!=id) {
         skin["figure"]="snowbreak"; skin["scheme"]=id;
-        if (!Object.Equals(Request(port,"/api/skin", new { skin=skin }).Field("ok"),true)) throw new IOException("角色切换失败");
+        if (!Object.Equals(Request(port,"/api/skin", new { skin=skin }).Field("ok"),true)) throw new IOException(Local.Text("角色切换失败","Could not switch characters."));
       }
       for(int i=0;i<7;i++) {
         state=State(Request(port,"/api/state").Field("skin"),true);
         if (state.Active==id) return state;
         if(cancel.WaitHandle.WaitOne(140)) cancel.ThrowIfCancellationRequested();
       }
-      throw new IOException("尚未确认新角色，请稍后重试");
+      throw new IOException(Local.Text("尚未确认新角色，请稍后重试","Character change pending. Try again later."));
     }
   }
 }

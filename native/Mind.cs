@@ -222,6 +222,10 @@ namespace Snowbreak.Live {
         if(start<0 || end<=start)return empty;
         var data=Json.Read(raw.Substring(start,end-start+1));
         string line=data.Str("reply").Trim(' ','“','”','"','\r','\n'),mood=data.Str("emotion").Trim(),ev=data.Str("event").Trim();
+        if(LiveEnglish.Enabled){
+          if(data.Str("certainty")!="clear"||!Moods.ContainsKey(mood)||unsafeText.IsMatch(line)||unsafeText.IsMatch(ev)||unreliable.IsMatch(ev)||unreliable.IsMatch(line)||Private(line)||Private(ev)||!LiveEnglish.Supported(ev,line))return empty;
+          return new Reaction{Line=line,Mood=mood,Event=ev};
+        }
         // Short, concrete game nouns are common in 2B responses. Keep a narrow
         // allowlist and require the reply to mention the same visible detail.
         // Resolve a clear pronoun against a short allowlisted object.
@@ -277,16 +281,16 @@ namespace Snowbreak.Live {
 
     // Constrain the local decoder. Small models otherwise invent mood names
     // which cannot be mapped to an animation in the pet.
-    static readonly object schema=new {
+    static object Schema(bool english){return new {
       type="object",
       properties=new {
-        @event=new {type="string",maxLength=24},
+        @event=new {type="string",maxLength=english?48:24},
         certainty=new {type="string",@enum=new[]{"clear","uncertain"}},
         emotion=new {type="string",@enum=Moods.Keys.ToArray()},
-        reply=new {type="string",maxLength=30}
+        reply=new {type="string",maxLength=english?80:30}
       },
       required=new[]{"event","certainty","emotion","reply"},additionalProperties=false
-    };
+    };}
     public static object Request(Seat seat,Frame[] frames,string app,bool game,string ocr,string last,int tempo,bool periodic=false){
       if(frames.Length>3)frames=Frame.Select(frames.ToList(),null,3);
       // At the scheduled check-in, do not spend the GPU budget encoding
@@ -323,13 +327,14 @@ namespace Snowbreak.Live {
       if(!String.IsNullOrEmpty(last))hint+=game && periodic?"之前已点评过（仅用于避免重复，不能当成本轮证据）"+Short(last,72)+"。":"别重复刚说过的事："+Short(last,72)+"。";
       if(!periodic && !String.IsNullOrWhiteSpace(ocr) && !Private(ocr) && !unsafeText.IsMatch(ocr))
         hint+="末帧文字仅供核对，可能识别有误："+Short(ocr,game?60:100);
+      if(LiveEnglish.Enabled){system=LiveEnglish.Direction(seat,game,office,frames.Length);hint="";}
       if(hint.Length>0)parts.Add(new {type="text",text=hint});
       foreach(var f in frames){
-        parts.Add(new {type="text",text=f==frames[frames.Length-1]?"现在":f==frames[0]?"之前":"过程"});
+        parts.Add(new {type="text",text=LiveEnglish.Enabled?(f==frames[frames.Length-1]?"Now":f==frames[0]?"Before":"Middle"):f==frames[frames.Length-1]?"现在":f==frames[0]?"之前":"过程"});
         parts.Add(new {type="image_url",image_url=new {url="data:image/jpeg;base64,"+Convert.ToBase64String(f.Jpeg)}});
       }
       return new {model="local",stream=false,cache_prompt=false,max_tokens=96,temperature=periodic?0.46:0.08,top_p=0.85,
-        response_format=new {type="json_schema",json_schema=new {name="reaction",strict=true,schema=schema}},messages=new object[]{new {role="system",content=system},new {role="user",content=parts}}};
+        response_format=new {type="json_schema",json_schema=new {name="reaction",strict=true,schema=Schema(LiveEnglish.Enabled)}},messages=new object[]{new {role="system",content=system},new {role="user",content=parts}}};
     }
   }
 }
