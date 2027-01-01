@@ -1,3 +1,4 @@
+import {pmxRigs} from './pmx-rigs.js';
 // 各图集按 character.crop 映射到 256 × 256 后的逻辑坐标。每组按画面左腿、右腿排列。
 // hip 为可动区域上缘的连接点，knee、ankle、sole 分别为膝、踝、鞋底接地点。
 // path 是顺时针闭合轮廓 [x0,y0,...]，前 seam 个顶点是从左至右的上缘。
@@ -135,3 +136,5 @@ export const strideData = {
       [128.6,210.5,132,209,135,209.7,139,207.8,143,208.5,149,206.5,154,205, 156,209,150,234,154,240,153,255,129.6,255,129,240,128.6,223])
   ]
 };
+
+for(const [id,rig] of Object.entries(pmxRigs))strideData[id]=rig.legs;

@@ -2,6 +2,7 @@
 // rest of the silhouette, including the opposite half of Tess's bridal veil.
 // Local x measures distance from the centre seam, y is the original sprite y.
 const bodice={
+  rnita:'#dca48b',rharu:'#fff8ec',rlongyan:'#392733',cfritia3:'#ffce64',
   qlyfe:'#ffefec',qfenny:'#ffe5d6',qchenxing:'#e1383b',qkatya:'#ffefeb',
   qmarian:'#ffdfd7',qacacia:'#ffeceb',qmia:'#fff9f0',qyao:'#ffecde',qtess:'#ffede5',
   qsiris:'#fbf3fc',qeatchel:'#ffe0db',qenya:'#f7effa',cfenny:'#bc282c',cchen:'#bbb8da',
@@ -73,6 +74,19 @@ export function paintBehind(base,id,palette,arms,chest,collar){
     c.fillStyle=bodice[id]||'#ffe8da';c.fill();c.restore();
 
     switch(id){
+      case 'rclorina':case 'cclorina2':
+        detail('M27 147 Q42 162 33 181',dark,1.2);
+        trace('M12 129 H53 Q51 172 39 183 Q29 189 22 183 L12 166Z',shade(140,185,dark,mid,dark));
+        break;
+      case 'rharu':case 'rlongyan':case 'rnita':case 'cvidya3':{
+        const end=id==='rnita'?179:id==='cvidya3'?194:211;
+        detail('M26 143 Q51 176 33 '+(end-4),dark,1.3);
+        trace('M9 119 H48 Q71 185 37 '+end+' Q24 '+(end-5)+' 10 169Z',shade(143,end,dark,mid,id==='rharu'?'#d6b9af':mid));
+        break;
+      }
+      case 'cclorina3':case 'cclorina4':
+        trace('M12 141 L45 147 L54 170 Q38 181 20 161Z',id==='cclorina3'?'#f5f3ff':'#b53c44');
+        break;
       case 'qlyfe':
         detail('M18 185 Q26 189 32 201','#fff',2.2);
         detail('M20 188 Q23 196 30 199','#9696d9',1.58);

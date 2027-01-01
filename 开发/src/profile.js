@@ -1,3 +1,4 @@
+import {frameLens} from './head-regalia.js';
 // Positions use the pack's 256-unit artwork space. Move the native crown,
 // ornaments and eyelashes; only the exposed cheek and turning locks are drawn.
 import {eraseEye,complexion,eyePath} from './eyelids.js';
@@ -44,7 +45,7 @@ function headdress(source,role,points,bottom,skin){
   // horizontal travel of that contour, retaining motion inside it.
   const hairTop=({qlyfe:39,qfenny:41,qchenxing:40,qkatya:40,qmarian:45,
     qacacia:44,qmia:43,qyao:23,qtess:34,qsiris:43,qeatchel:48,qenya:48,
-    cfritia:47,cmauxir:54,cbubu:66,cmarian2:60,cfritia2:53})[role.id]??34;
+    cfritia:47,cmauxir:54,cbubu:66,cmarian2:60,cfritia2:53,rclorina:51,cclorina2:51,cclorina3:50,cclorina4:50,rharu:50,rlongyan:55,cfritia3:55})[role.id]??34;
   const correction=role.id==='cfenny'?0:role.id==='qtess'?19:16;
   const [shell,rows]=sheet(bottom+1);
   rows.setTransform(1,0,0,1,0,0);
@@ -118,14 +119,14 @@ const locks={
   },
   straight:{
     fore:'M-51 -34 Q-57 -22 -55 -9 L-51 -9 L-50 -14 L-49 -9 L-42 -9 Q-40 -11 -39 -17 Q-39 -12 -37 -10 L-37 -15 Q-36 -11 -33 -10 L-27 -10 L-25 -17 L-24 -11 Q-19 -13 -21 -35Z',
-    ids:'cyao cyao2 qyao',
+    ids:'cyao cyao2 qyao rclorina cclorina2 cclorina3 cclorina4',
     cut:'M-33 -45 Q-36 -10 -29 8 Q-28 12 -33 14 Q-21 15 -19 7 Q-17 15 -21 18 Q-13 20 -7 16 Q-1 11 -4 -7 Q1 7 0 12 Q22 9 16 -21 Q24 -2 22 6 Q41 -8 34 -30 L28 -44 Z',
     glints:'M-27 -22 Q-22 -10 -24 1 M-11 -22 Q-6 6 -11 11 M11 -15 Q13 -5 11 1 M29 -21 L31 -8',
     lower:'M-33 -40 Q-38 -7 -30 7 Q-29 11 -33 14 Q-28 16 -22 15 C-22 21 -28 24 -34 24 Q-16 31 -3 19 Q-3 22 -6 25 Q17 26 24 14 Q24 17 22 20 Q45 14 46 -6 L40 -37Z'
   },
   twin:{
     fore:'M-52 -41 Q-62 -21 -57 -10 Q-54 -12 -52 -17 Q-49 -10 -42 -8 L-45 -12 Q-38 -8 -34 -9 Q-41 -13 -39 -20 C-35 -15 -30 -14 -25 -15 Q-29 -17 -29 -20 Q-22 -12 -15 -11 Q-23 -26 -18 -39Z',
-    ids:'cfritia cfritia2',
+    ids:'cfritia cfritia2 cfritia3',
     cut:'M-31 -40 C-26 -24 -25 -16 -19 -9 C-14 -3 -16 8 -25 10 Q-14 15 -8 5 C-5 0 -6 -7 -9 -15 Q0 -7 2 -1 Q5 8 -3 13 Q15 9 14 -4 Q16 3 24 4 Q19 -2 20 -18 Q28 0 40 -2 Q32 -13 32 -34 L15 -41Z',
     glints:'M-20 -24 Q-11 -18 -10 -10 M-1 -21 Q9 -8 7 2 M10 -32 Q14 -23 13 -17 M-25 19 Q-16 17 -13 13 M24 -23 Q23 -18 28 -10',
     lower:'M-34 -39 Q-36 -21 -27 -8 C-20 2 -22 13 -34 15 Q-25 21 -15 15 Q-10 14 -9 10 C-13 20 -30 19 -30 32 C-19 24 -8 30 5 21 Q10 18 11 13 Q11 21 7 23 Q22 24 33 12 Q33 15 31 17 Q48 12 48 -19 L26 -41Z'
@@ -139,14 +140,14 @@ const locks={
   },
   feather:{
     fore:'M-53 -38 Q-61 -24 -56 -7 Q-54 -10 -53 -16 L-52 -11 Q-49 -16 -47 -21 Q-47 -14 -40 -12 L-42 -17 Q-37 -11 -30 -10 Q-33 -14 -32 -19 Q-28 -15 -18 -13 L-17 -39 Z',
-    ids:'qkatya ckatya qsiris clyfe2 cacacia2',
+    ids:'rvidya cvidya2 cvidya3 rharu qkatya ckatya qsiris clyfe2 cacacia2',
     cut:'M-31 -45 C-24 -26 -44 -5 -26 18 Q-23 12 -18 9 Q-14 4 -13 -5 Q-14 11 -17 21 C1 11 -4 6 4 -9 Q4 5 0 14 Q12 9 18 -12 Q24 5 35 7 Q29 1 33 -22 L29 -42 Z',
     glints:'M-25 -21 Q-32 -2 -25 8 M-13 -31 Q-17 -18 -19 -9 M0 -20 Q-6 5 -10 9 M15 -28 Q11 -6 9 3 M-17 24 Q5 25 14 18',
     lower:'M-35 -37 Q-36 -11 -29 15 Q-30 21 -33 23 Q-24 27 -15 22 Q-10 28 7 26 L4 23 Q21 25 35 17 L31 21 Q49 16 51 -4 Q49 -27 38 -40Z'
   },
   tuft:{
     fore:'M-54 -39 Q-61 -23 -56 -8 L-52 -13 L-51 -10 Q-42 -12 -38 -20 Q-35 -13 -26 -9 L-28 -13 Q-25 -9 -20 -9 Q-23 -21 -14 -33 Z',
-    ids:'qeatchel qacacia cacacia cacacia3',
+    ids:'rnita rlongyan qeatchel qacacia cacacia cacacia3',
     cut:'M-29 -39 C-23 -26 -25 -2 -30 14 Q-17 10 -13 -5 Q-14 8 -20 16 Q0 7 4 -13 Q6 3 1 11 Q18 2 18 -18 Q28 -1 40 0 Q32 -8 31 -24 Q21 -46 -6 -46 Z',
     glints:'M-18 -39 Q-12 -12 -23 7 M-7 -38 Q2 -17 -11 7 M8 -30 Q15 -21 12 -8 M22 -39 Q22 -18 32 -8',
     lower:'M-32 -43 Q-36 -11 -30 5 Q-29 9 -33 11 Q-28 17 -32 23 Q-24 26 -17 21 Q-13 27 -4 26 L-7 19 Q6 30 24 24 L19 18 Q37 26 47 11 L39 12 Q58 -2 42 -27 L13 -40 Z'
@@ -179,7 +180,7 @@ export function profile(role,source,points){
     const [base,c]=sheet(height);
     c.save();c.translate(center,bottom-24);
     const cheek=tint(c,[skin,skin,'#fbc1ba'],-46,0,-46,29);
-    const shape='M-49 -29 Q-57 -18 -56 -3 C-56 2 -57.8 4 -58.4 5.6 Q-58.9 7.2 -56.9 8.2 C-55.3 19 -41.5 25.5 -29 25.7 C-18 25.9 -9 21 -4 12 L2 -26 Z';
+    const shape='M-49 -29 Q-56 -22 -55 -8 C-55 2 -53 10 -47 15 C-41 21 -30 24 -22 24 C-11 24 -6 18 -3 11 L2 -26 Z';
     ink(c,shape,cheek,line,1.46);
     const blush=c.createRadialGradient(-36.5,10,1,-36.5,10,11);
     blush.addColorStop(0,'#fc76898a');blush.addColorStop(1,'#fc849100');
@@ -235,7 +236,7 @@ export function profile(role,source,points){
     const a=yaw*1.40,si=sin(a),co=cos(a);
     const h=smooth((yaw-.10)/.76);
     const right=d>0;
-    const nearX=half*co-39.6*si-4*sin(yaw*PI);
+    const nearX=half*co-35.8*si-3.1*sin(yaw*PI);
     // Close the small exposed wedge between the rounded skull and the
     // fringe before drawing either layer. No translucent step at the brow.
     if(yaw>.32){
@@ -245,18 +246,36 @@ export function profile(role,source,points){
       ink(ctx,role.id==='cmauxir'?'M-54 -11 Q-54 -32 -34 -50 L-20 -44 L-23 -9 L-49 -4Z':'M-56 -11 Q-57 -36 -36 -50 L-20 -44 L-23 -9 L-49 -4Z',root,line,1.58);
       ctx.restore();
     }
-    gear.draw(ctx,d*si,f);
+    // Occlude the old front-view jaw behind the new cheek. Its corner
+    // must never stick out under the lips as the forehead turns away.
+    ctx.save();
+    if(yaw>.21){
+      ctx.translate(center,bottom);ctx.scale(-d,1);
+      const fullFringe=role.id.includes('marian')||role.id==='rclorina'||role.id.startsWith('cclorina')||role.id.startsWith('cfritia');
+      const z=90*(1-smooth(fullFringe?(yaw-.16)/.37:(yaw-.21)/.54));
+      ctx.beginPath();ctx.moveTo(-155,-240);ctx.lineTo(155,-240);
+      ctx.lineTo(155,50);ctx.lineTo(-8-z,50);ctx.lineTo(-8-z,-4);
+      ctx.quadraticCurveTo(-39-z,-8,-47-z,-26);
+      ctx.lineTo(-58-z,-39);
+      if(['qsiris','qfenny','qacacia','qmia','qlyfe','qmarian','cmarian','cyao2','rvidya','cvidya2','cvidya3','cbubu'].includes(role.id)){
+        ctx.bezierCurveTo(-64-z,-62,-52-z,-96,-24-z,-103);
+        ctx.lineTo(-64-z,-150);
+      }else ctx.lineTo(-88-z,-70);
+      ctx.lineTo(-155,-120);
+      ctx.closePath();ctx.clip();ctx.scale(-d,1);ctx.translate(-center,-bottom);
+    }
+    gear.draw(ctx,d*si,f);ctx.restore();
     ctx.save();ctx.translate(center,eyeY);if(right)ctx.scale(-1,1);
-    const cheekY=mix(0,bottom-26.4-eyeY,h);
+    const cheekY=mix(0,bottom-27.4-eyeY,h);
     // Allow a foreshortened far eye until the cheek occludes it.
-    const farSize=(1-.22*si)*(1-smooth((yaw-.30)/.365));
+    const farSize=(1-.22*si)*(1-smooth((yaw-.26)/.276));
     // The two sides meet at the temple. Rotate the cheek out of view
     // while the opposite lock comes forward, without two hovering faces.
-    const temple=nearX+20+10*h;
+    const temple=nearX+20+7*h;
     const rightEdge=64-21.6*si*si;
     // The owl mask's fluffy ear pads sit closer to the cheek.
     const muff=role.id==='cyao';
-    const nose=mix(-42,muff?-53:-57,si);
+    const nose=mix(-42,muff?-52:-54.6,si);
     const lockWidth=rightEdge-temple;
     const farX=max(nose+(r+3.6)*farSize+1.5,mix(-half*co-41.7*si,nose+3,smooth((yaw-.37)/.215)));
     if(yaw>.055){
@@ -279,9 +298,9 @@ export function profile(role,source,points){
       const srcRight=right!==near,u=srcRight?ex2:ex,v=srcRight?ey2:ey;
       const side=srcRight?1:-1;
       ctx.save();
-      if(!near)ctx.globalAlpha*=smooth((farSize-.313)/.17);
+      if(!near)ctx.globalAlpha*=smooth(farSize/.105);
       ctx.translate(pos,cheekY+(v-eyeY)*(1-h));
-      ctx.scale((near?1-.087*h:farSize)*(right?-1:1),near?1:.67+.33*farSize);
+      ctx.scale((near?1-.035*h:farSize)*(right?-1:1),near?1-.056*h:.49+.51*farSize);
       if(closed){
         ctx.beginPath();ctx.moveTo(-r*.73,1);ctx.quadraticCurveTo(-1,5,r*.73,1);
         ctx.lineWidth=2.2;ctx.strokeStyle=role.colors[2];ctx.lineCap='round';ctx.stroke();
@@ -291,6 +310,7 @@ export function profile(role,source,points){
         ctx.scale(side,1/lashHeight);ctx.rotate(-angle);
         ctx.drawImage(source,-u,-v,256,256);ctx.restore();
       }
+      frameLens(ctx,role,side,yaw,r);
       if(lockOver?.side===side){
         ctx.globalAlpha*=smooth((yaw-.04)/.16);
         ctx.scale(side,1);
@@ -300,10 +320,10 @@ export function profile(role,source,points){
       }
       ctx.restore();
     }
-    if(farSize>.313)eye(farX,false);
+    if(farSize>.014)eye(farX,false);
     eye(nearX,true);
-    ctx.translate(mix((mx-center)*(right?-1:1),muff?-46.8:-48.9,si),mix(my-eyeY,cheekY+13.35,h));
-    ctx.scale(1-h*.39,1-h*.18);
+    ctx.translate(mix((mx-center)*(right?-1:1),muff?-38.8:-40.1,si),mix(my-eyeY,cheekY+14.55,h));
+    ctx.scale(1-h*.35,1-h*.31);
     if(talk>.05){
       ctx.fillStyle='#a44149';ctx.beginPath();ctx.ellipse(0,0,3.7,1+talk*2.1,0,0,PI*2);ctx.fill();
     }else{

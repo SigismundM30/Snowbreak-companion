@@ -12,6 +12,11 @@ const visor=(c,y,h)=>rampColor(c,y,y+h,'#5eb5ce','#376888','#29365d');
 const order=(call,path,part,polish,flight,fix,report,end)=>
   ({call,path,part,polish,flight,fix,report,end});
 const habits={
+  晴:order('10110','20112','optic','across','sector','tuner','021','review'),
+  妮塔:order('11001','12021','cell','loop','quick','joint','210','proud'),
+  薇蒂雅:order('01111','10221','chip','arc','circle','relay','201','play'),
+  克罗瑞纳:order('10001','21012','heat','spiral','hover','tuner','012','offer'),
+  胧嫣:order('01010','01211','cable','arc','eight','joint','102','tease'),
   // 里芙习惯短答、直线扫描，芬妮爱把好结果亮出来；辰星会复核。
   里芙:    order('10100','11200','cell',   'across','pass',   'joint','012','signal'),
   芬妮:    order('11011','10210','optic',  'arc',   'reveal', 'tuner','210','proud'),
@@ -334,6 +339,11 @@ const supply={
 
 // 勋章的珐琅纹样是抛光后露出的细节，每人的纹样和抛光轨迹分别选择。
 function emblem(c,role){
+  if(role==='晴')return shape(c,'M0 -8L2 2H5V4H1V7H-1V4H-5V2H-2Z',paper,.9);
+  if(role==='克罗瑞纳')return shape(c,'M3 -7A7 7 0 1 0 6 4Q-4 4 3 -7Z',gold,.9);
+  if(role==='妮塔')return shape(c,'M0 -7L6 0L0 7L-6 0Z',sea,.9);
+  if(role==='胧嫣')return shape(c,'M-7 -6L0 -3L7 -6L5 2L0 7L-5 2Z',paper,.9);
+  if(role==='薇蒂雅')return shape(c,'M0 7Q-12 -4 0 -7Q12 -4 0 7Z',sea,.9);
   const light='#fff2a0';
   switch(role){
     case '里芙':

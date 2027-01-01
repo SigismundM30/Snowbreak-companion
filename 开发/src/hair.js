@@ -1,3 +1,4 @@
+import {pmxRigs} from './pmx-rigs.js';
 // Original highlight, hair, lowlight, outline and chin height in the 256-unit rig.
 export const looks={
  qlyfe:'f6f1ff ccc8ee 928fc0 413d75 147',
@@ -33,3 +34,5 @@ export const looks={
  cacacia3:'f8f3ff cec4db 9989a9 4e3e60 148',
  cfritia2:'ffd5e3 fe87a9 d24073 802840 148'
 };
+
+for(const [id,rig] of Object.entries(pmxRigs))looks[id]=rig.hair;

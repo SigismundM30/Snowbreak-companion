@@ -1,3 +1,4 @@
+import {volume,regalia,bindRoots,bandSurface} from './head-regalia.js';
 import {drawCap,releaseCap} from './headgear-cap.js';
 import {mount,repair,blueBand,bandArc} from './head-mounts.js';
 import {diadem} from './diadem.js';
@@ -13,6 +14,7 @@ const part=(x,y,kind,path,fill='',back='',strength=1)=>({x,y,kind,path,fill,back
 // Pieces below the cheek also overlap the independently drawn coat.
 const long=(...args)=>({...part(...args),long:true});
 const styles={
+  ...regalia(part),
   qlyfe:[
     part(173,82,'bow','M172 81 Q174 64 188 63 Q199 66 194 78 Q200 84 192 94 Q181 94 172 84Z','dadaf1','M170 74 Q184 78 193 100 L162 102Z'),
     part(174,86,'ribbon','M171 87 L176 83 Q188 92 194 102 Q196 111 183 115 Q187 102 173 91 L177 99 L166 97 Z','e1e3fe cfd0fc','',.88),
@@ -265,6 +267,21 @@ function texture(source,parts,index,id){
     c.stroke(path);c.fill(path);
     return {p,index,a,u,v,w,h};
   }
+  if(p.kind==='backBow'){
+    // Complete only the folds hidden by the lace on the front atlas.
+    const dark=id==='rclorina'?'#28212a':'#761725';
+    c.strokeStyle=dark;c.fillStyle=id==='rclorina'?'#463f49':'#af2b30';
+    c.lineWidth=1.4;
+    const wing=new Path2D('M86 44 Q86 37 111 43 Q132 24 138 39 L141 53 Q127 59 114 59 L97 63 L81 74 L72 69 L90 60Z');
+    c.fill(wing);c.stroke(wing);c.fillStyle=dark;c.fill(new Path2D('M91 45L112 50 L99 43 L113 46 L130 38 L124 54 L94 57Z'));
+  }
+  if(p.kind==='trail'&&(id==='rclorina'||id==='cclorina2')){
+    c.save();if(p.x<128){c.translate(256,0);c.scale(-1,1)}
+    c.fillStyle='#372831';c.strokeStyle='#211825';c.lineWidth=1.3;
+    const hang=new Path2D('M171 75 L181 86 L190 136 L178 132Z');c.fill(hang);c.stroke(hang);
+    c.fillStyle='#ac282c';c.strokeStyle='#601221';
+    const tie=new Path2D('M170 71 L184 86 L185 105 L191 124 L179 121 L171 88 Z');c.fill(tie);c.stroke(tie);c.restore();
+  }
   if(base){
     const path=new Path2D(base[2]);c.fillStyle='#'+base[0];c.strokeStyle='#'+base[1];
     c.lineWidth=1.83;c.fill(path);c.stroke(path);
@@ -272,7 +289,7 @@ function texture(source,parts,index,id){
   c.save();c.clip(p.mask);
   c.drawImage(source,0,0,256,256);
   // Adjacent ribbons may share a few pixels near a knot.
-  for(let i=index+1;!base&&i<parts.length;i++){
+  for(let i=index+1;!base&&i<parts.length&&p.kind!=='backBow'&&p.kind!=='trail';i++){
     c.globalCompositeOperation='destination-out';c.fill(geometry(parts[i]).mask);
   }
   c.restore();
@@ -429,17 +446,39 @@ function scalp(c,id){
 export function headwear(id,source,c,bottom,turn){
   const {column}=turn;
   const parts=styles[id]||[];
+  // Retain the uncut, eye-free atlas for the centre of the turn. Some
+  // combs have hidden roots, exposed only as the temple comes into view.
+  const neutral=document.createElement('canvas');
+  neutral.width=c.canvas.width;neutral.height=c.canvas.height;
+  neutral.getContext('2d').drawImage(c.canvas,0,0);
+  let reveal=1,transition;
   // Ears behind hair, ear jewellery behind the cheek, then the visible
   // ornaments. Each piece belongs to exactly one pass.
   const rear=[],inner=[],outer=[];
   for(let i=0;i<parts.length;i++){
     const p=parts[i];
-    const behind=p.kind==='horn'||p.kind==='tuft'||(p.kind==='ear'&&id!=='cmarian2'&&id!=='cbubu')||(id==='cfritia2'&&p.kind==='bow');
+    const behind=['backBow','foxEar'].includes(p.kind)||p.kind==='horn'||p.kind==='tuft'||(p.kind==='ear'&&id!=='cmarian2'&&id!=='cbubu')||(id==='cfritia2'&&p.kind==='bow');
     const pass=behind?rear:p.kind==='pendant'?inner:outer;
     pass.push(texture(source,parts,i,id));
     if(!p.long)clearPart(c,p);
   }
-  scalp(c,id);repair(c,id);
+  scalp(c,id);repair(c,id);bindRoots(c,id);
+  if(id==='cmarian'){
+    // The wedding lace is an independent back layer. Finish the round
+    // contour where the source drawing was hidden under the flower.
+    c.save();c.beginPath();c.rect(126,8,99,135);c.clip();
+    const edge=new Path2D('M122 31 C157 29 178 61 176 104 Q181 124 166 144 L118 144Z');
+    const cut=new Path2D(edge);cut.rect(119,1,135,150);
+    c.save();c.clip(cut,'evenodd');c.clearRect(120,1,134,150);c.restore();
+    c.clip(edge);
+    const col=c.createLinearGradient(147,32,173,113);
+    col.addColorStop(0,'#e7af8d');col.addColorStop(.61,'#d58f63');col.addColorStop(1,'#ba7651');
+    c.globalCompositeOperation='destination-over';c.fillStyle=col;c.fillRect(119,27,90,118);
+    c.globalCompositeOperation='source-over';c.fill(new Path2D('M154 41 Q169 78 168 119 L176 139 H203V32Z'));
+    c.strokeStyle='#6a372e';c.lineWidth=2.6;c.stroke(edge);
+    c.strokeStyle='#854d3699';c.lineWidth=1.08;c.stroke(new Path2D('M148 45Q168 54 169 115 M159 53Q175 74 172 103'));
+    c.restore()
+  }
   const band=diadem(c,id,turn);
   // Only two petals are visible behind the fringe in the front art.
   // Complete the side facing the viewer with the suit's other blue rose.
@@ -454,9 +493,25 @@ export function headwear(id,source,c,bottom,turn){
   let m;
   function draw(c,pic,yaw,f){
     m=step(f,yaw);
+    reveal=smooth(abs(yaw)/.21);
+    const target=c;
+    if(reveal<1){
+      if(!transition){
+        transition=document.createElement('canvas');
+        transition.width=neutral.width;transition.height=neutral.height;
+      }
+      c=transition.getContext('2d');c.save();c.scale(R,R);
+      c.clearRect(0,0,256,transition.height/R);
+    }
     band?.behind?.(c,yaw);
     if(id==='cmauxir'&&rear[0].index!==(yaw>0?1:0))rear.reverse();
     if(rear.length)paint(c,rear);
+    if(id==='cmarian'&&abs(yaw)>.12){
+      c.save();c.translate(turn.center,bottom);c.scale(yaw>0?-1:1,1);
+      c.globalAlpha*=smooth((abs(yaw)-.12)/.45);
+      const hair=new Path2D('M8 -91C42 -90 61 -65 58 -38Q61 -17 44 6L37 2Q26 12 21 9Q29 3 21 -7L8 -22Z');
+      c.fillStyle='#bc7d59';c.strokeStyle='#6b382d';c.lineWidth=1.3;c.fill(hair);c.stroke(hair);c.restore();
+    }
     c.drawImage(pic,0,0,256,bottom+1);
     if(id==='cbubu'&&abs(yaw)>.26){
       // The high hairline exposes a short curl below the side of the bow.
@@ -466,6 +521,15 @@ export function headwear(id,source,c,bottom,turn){
       c.fillStyle='#f3dbdc';c.strokeStyle='#49313c';c.lineWidth=1.4;
       const edge=new Path2D('M20 74 Q53 72 59 108 Q55 113 47 118 H17Z');
       c.fill(edge);c.stroke(edge);c.restore();
+    }
+    if(reveal<1){
+      // Interpolate premultiplied colour in isolation. Source-over for
+      // two half-visible layers would leave the scalp 25% transparent.
+      c.globalCompositeOperation='destination-in';
+      c.fillStyle='#000';c.globalAlpha=reveal;c.fillRect(0,0,256,transition.height/R);
+      c.globalCompositeOperation='lighter';c.globalAlpha=1-reveal;
+      c.drawImage(neutral,0,0,256,neutral.height/R);c.restore();
+      target.drawImage(transition,0,0,256,transition.height/R);
     }
   }
   function paint(c,pass){
@@ -573,8 +637,8 @@ export function headwear(id,source,c,bottom,turn){
         arc=x-18*t+5*yaw;fade=1-smooth((yaw-.31)/.33);angle*=.56;
       }
       if(id==='qfenny'&&kind==='halo'){
-        arc=x+13*r+33*yaw;sx=1-.25*r;dy-=4*abs(yaw)*(2-t);
-        angle+=.38*max(0,yaw)-.065*min(0,yaw);
+        arc=x+14*t+13*yaw;sx=1-.37*r;dy=.74*bounce+.28*lag+5.2*r;dx=-.48*lag;
+        angle+=.32*max(0,yaw)-.095*min(0,yaw);
       }
       if(id==='cacacia2'&&kind==='bead'){
         arc=x+13*yaw-(x-127)*.41*r;
@@ -603,8 +667,12 @@ export function headwear(id,source,c,bottom,turn){
         dy+=t*lift;angle-=.16*yaw;
       }
       if(id==='cmarian2'&&kind==='ear'){
-        arc=x+(turn.center-x)*.43*r+25*yaw;
-        dy+=7*r;sx=1-(far?.55:.31)*r;angle-=.15*yaw;
+        // Both roots sit on the crown. The pink ear becomes edge-on,
+        // while the folded ear points forward even in the opposite view.
+        arc=x+(turn.center-x)*.82*r+9*yaw;
+        dy=1.1*r;dx=0;sx=1-(far?.32:.1)*r;
+        angle=.053*swing-.076*lag-.025*gust;
+        fade=1;
       }
       if(id==='qmia'&&kind==='ear'){
         arc=x+(turn.center-turn.axis)*t-7*yaw-(x-turn.axis)*.79*r;
@@ -701,6 +769,42 @@ export function headwear(id,source,c,bottom,turn){
           dy=3*r;angle-=.11*yaw;sx=1-.17*r;
         }
       }
+      if(kind==='pin'&&(id==='rclorina'||id==='cclorina2')){
+        arc=128+29*(1-.79*r)+32*yaw;rootY=75+3*r;
+        sx=1-.33*r;fade=1-smooth((yaw-.2)/.45);
+      }
+      if(kind==='backBow'){
+        arc=116+12*r-28*yaw;rootY=50+7*r;sx=1-.39*r;angle=-.15*yaw+.036*swing+.04*lag;
+      }
+      if(kind==='foxEar'){
+        arc=x-(x-128)*.8*r-6*yaw;rootY=y-(far?2:4)*r;sx=1-(far?.47:.15)*r;sy=1+.07*r;
+        angle=.09*yaw+.043*swing-.027*lag;fade=1-smooth((side*yaw-.45)/.47);
+      }
+      if((kind==='tie'&&(id==='rlongyan'||id==='cfritia3'))||kind==='trail'||kind==='medal'){
+        const deep=kind==='medal'?5:kind==='trail'?-10:-17;
+        arc=x-(x-128)*.77*r+deep*yaw;
+        rootY=y+(kind==='trail'?-1:3)*r;
+        fade=1-smooth((side*yaw-.08)/.54);
+        sx=1-(far?.46:.1)*r;angle=.067*swing+.097*lag+.074*gust;
+      }
+      if(kind==='trail'&&(id==='rclorina'||id==='cclorina2')){
+        rootY=79-15*r;
+        arc=128+(x-128)*(1-.76*r)-10*yaw;
+        sx=1+.14*r;angle+=.04*yaw;
+      }
+      if(kind==='orbit'){
+        arc=137-10*r+13*yaw;rootY=y-9*r-1.5*wave+1.2*bounce;
+        sx=1-.19*r;angle=-.29*t*t-.08*yaw-.04*lag+.027*swing;
+      }
+      if(kind==='jewel'||kind==='imperial'||kind==='comb'){
+        arc=128+(kind==='jewel'?41:kind==='comb'?21:12)*yaw;
+        rootY=y+(kind==='jewel'?1.8:3.65)*r;
+        sx=1-(kind==='jewel'?.48:kind==='comb'?.44:.19)*r;
+        angle=(kind==='jewel'?-.28:.175)*yaw+.009*swing;
+      }
+      if(kind==='lace'||kind==='tiara'||kind==='chain'){
+        bandSurface(c,kind,yaw,id,a,u,v,w,h);continue;
+      }
       const join=mount(id,i,x,yaw);
       if(join){
         arc=join.x;sx=join.scale;fade=join.visible;
@@ -727,7 +831,38 @@ export function headwear(id,source,c,bottom,turn){
         c.moveTo(0,-15);c.quadraticCurveTo(-16*side,-11,-10*side,8);c.stroke();
         c.restore();
       }
-      c.drawImage(a,u-x,v-y,w,h);
+      if(id==='cmarian2'&&kind==='ear'){
+        // Lift both leaves from the same headband. The inside and
+        // outside faces use a shared outline even when seen edge-on.
+        const k=smooth(t),d=yaw>0?1:-1;
+        const patch=(fill,width=1.4)=>{c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle='#462234';c.lineWidth=width;c.stroke()};
+        const tip=side<0?-8*(1-k)+14*d*k:29*(1-k)+3*d*k;
+        const W=side<0?8-2.15*k:9-3.15*k;
+        const shade=side*yaw>0?smooth((t-.54)/.44):0;
+        const face='rgb('+[230-164*shade,72-29*shade,143-84*shade].join(',')+')';
+        if(side<0){
+          const elbow=-41*(1-k)+38*d*k;
+          c.beginPath();c.moveTo(-W*.64,3);c.quadraticCurveTo(tip-W*1.2,-11,tip-W,-23);
+          c.lineTo(tip+W,-23);c.quadraticCurveTo(W*.98,-16,W*.67,1);
+          patch(face);
+          // The folded tip travels in a single continuous arc. In the
+          // overlap interval its depth stays visible as a rounded bend.
+          const span=elbow-tip,flip=span/Math.hypot(span,8);
+          const rim=tip+W*flip,endY=-4-10*k;
+          c.beginPath();c.moveTo(rim,-22);
+          c.bezierCurveTo(tip+5*flip,-35,elbow,endY-4,elbow,endY);
+          c.quadraticCurveTo(elbow-.58*span,endY+8,tip-W*flip,-21);
+          c.quadraticCurveTo(tip,-29,rim,-22);patch('#48313f');
+          c.beginPath();c.moveTo(rim,-21);c.quadraticCurveTo(tip,-33,elbow*.85,endY-2);
+          c.lineWidth=1.45;c.strokeStyle='#795463';c.stroke();
+        }else{
+          c.beginPath();c.moveTo(-W*.67,2);
+          c.bezierCurveTo(tip-W*2,-21,tip-W,-32,tip,-32);
+          c.bezierCurveTo(tip+W,-32,tip+W,-18,W*.55,1);
+          patch(face);
+          c.beginPath();c.moveTo(0,-4);c.quadraticCurveTo(tip-W,-26,tip,-30);c.lineWidth=1.5;c.strokeStyle='#f47db0';c.stroke();
+        }
+      }else if(!volume(c,id,kind,side,yaw))c.drawImage(a,u-x,v-y,w,h);
       if(bud&&i===3&&yaw>.04){
         c.globalAlpha*=smooth((yaw-.04)/.57);
         c.drawImage(bud,-11,-19,28,28);
@@ -738,10 +873,10 @@ export function headwear(id,source,c,bottom,turn){
   return {
     draw,
     decorate(c,s){bandArc(c,id,s)},
-    inside(c){if(inner.length)paint(c,inner)},
-    front(c){if(id==='ckatya')blueBand(c,m.yaw);band?.paint(c,m.yaw);if(outer.length)paint(c,outer)},
+    inside(c){if(inner.length){c.save();c.globalAlpha*=reveal;paint(c,inner);c.restore()}},
+    front(c){c.save();c.globalAlpha*=reveal;if(id==='ckatya')blueBand(c,m.yaw);band?.paint(c,m.yaw);if(outer.length)paint(c,outer);c.restore()},
     dispose(){
-      band?.dispose();if(bud)bud.width=bud.height=0;
+      if(transition)transition.width=transition.height=0;neutral.width=neutral.height=0;band?.dispose();if(bud)bud.width=bud.height=0;
       for(const pass of [rear,inner,outer]){
         for(const {a,p} of pass){if(p.kind==='cap')releaseCap(a);a.width=a.height=0}
         pass.length=0;

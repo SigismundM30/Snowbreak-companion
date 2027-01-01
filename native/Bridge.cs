@@ -16,7 +16,7 @@ namespace Snowbreak.Screen {
     string[] aliases=new string[0];
     // Each visual request carries the identity that was active at capture.
     // Old indexes can still be used while updating a portable installation.
-    string DefaultAddress { get{return Role=="辰星"?"郎君":preferred.Length>0?preferred:"分析员";} }
+    internal string DefaultAddress { get{return Role=="辰星"?"郎君":Role=="芬妮"?"达令":preferred.Length>0?preferred:"分析员";} }
     public string Address { get{return custom.Length>0?custom:DefaultAddress;} }
     const string titles=@"坏心眼的分析员|亲爱的分析员|我家分析员|分析员儿|分析员|郎君|"+
       @"(?<![^，。！？、…\s,.!?:：~～])(?:最佳助手先生|专属观众|亲爱的|好兄弟|哥哥大人|达令|测试员|老师)(?![^，。！？、…\s,.!?:：~～])";

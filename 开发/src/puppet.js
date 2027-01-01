@@ -1,3 +1,4 @@
+import {headVolume} from './turn-hair.js';
 import {restoreEdges} from './idle-edges.js';
 import {tailor,paintArms} from './idle-sleeves.js';
 import {costume,idleCat} from './side-coat.js';
@@ -319,7 +320,7 @@ function coverSleeves(c,arms,role,head,chest,collar){
 export function makePuppet(role,img,p){
   const rig=createStride(role,img);
   const {c,layer}=rig;
-  const head=profile(role,layer,p);
+  const head=profile(role,layer,p),volume=headVolume(role.id);
   const data=armData[role.id];
   const mirror=['qtess','qfenny','qmia'].includes(role.id);
   const arms=data.map((v,i)=>armTexture(layer,v,role.id,mirror&&!i?data[1]:null));
@@ -351,21 +352,38 @@ export function makePuppet(role,img,p){
   const chest=(arms[0].shoulder[0]+arms[1].shoulder[0])*.5;
   const collar=(arms[0].shoulder[1]+arms[1].shoulder[1])*.5;
   const sleeves=arms.map(v=>travelArm(v,role.id)),shadow=[];
-  const shoulderY=collar+(role.id==='cnita'?-13.3:role.id==='clyfe2'?-4:1.05);
+  const shoulderY=collar+(role.id==='cmarian2'?-2.6:role.id==='cmarian'?-1.9:0)+(role.id==='cnita'?-13.3:role.id==='clyfe2'?-4:1.05);
   coverSleeves(c,arms,role,head,chest,collar);
   restoreEdges(c,role.id,chest);
   const cat=role.id==='cmauxir'?idleCat(layer):null;
   if(cat)for(const v of arms)v.suit.cat=cat.trim;
+  // A front portrait ends at the chin. Taper exposed back locks into
+  // the moving nape, leaving the face and any long veil unobstructed.
+  const bobCut=['qchenxing','qyao','qenya','cfritia2','rharu','qmarian','cenya','cyao','clyfe2','qenya','cmarian2','qfenny','cbubu','cyao2','cchen','ctess','qacacia','cmauxir','qlyfe','qsiris','cfritia','qmia','qkatya','qtess','rvidya','cvidya2','cvidya3','rlongyan','rclorina','cclorina2','cclorina4'].includes(role.id);
+  function nape(c,d,yaw){
+    if(!bobCut||yaw<.16)return;
+    const k=smooth((yaw-.16)/.69);
+    c.translate(head.center,head.bottom);c.scale(-d,1);
+    c.beginPath();c.moveTo(-150,-265);c.lineTo(155,-265);c.lineTo(155,-65*k);
+    c.lineTo(78,6-35*k);
+    c.quadraticCurveTo(71,8-17*k,54,7-10*k);
+    c.lineTo(58,6-16*k);
+    c.quadraticCurveTo(53,7-9*k,43,8-9*k);
+    c.lineTo(45,8-15*k);
+    c.quadraticCurveTo(35,9-8*k,27,8-8*k);
+    c.lineTo(8,18);c.lineTo(-45,20);c.lineTo(-55,6-7*k);
+    c.quadraticCurveTo(-67,6-14*k,-81,6-40*k);c.lineTo(-150,-55*k);
+    c.closePath();c.clip();
+    c.scale(-d,1);c.translate(-head.center,-head.bottom);
+  }
   let coat=null;
   function profileDraw(ctx,f){
     coat??=costume(rig,role,head,chest);
     const g=f.gait,phase=g.cycle*tau,run=g.run;
-    const bodyTurn=f.bodyTurn??f.rotation;
-    const d=Math.sign(bodyTurn)||g.direction,far=d<0?0:1;
-    const yaw=smooth(abs(f.rotation));
-    const torso=smooth(abs(bodyTurn)),hip=smooth(abs(bodyTurn)*1.10-.10);
+    const d=Math.sign(f.rotation)||g.direction,far=d<0?0:1;
+    const yaw=smooth(abs(f.rotation)),torso=yaw,hip=yaw;
     const moving=clamp(g.weight*1.06),weight=moving*hip;
-    const direction=Math.sign(f.rotation)||d;
+    const direction=d;
     const stride=cos(phase-.04);
     // Load the bent knee just after contact, extend at push-off.
     const compression=.5+.5*cos(phase*2-.68-.7*run);
@@ -375,7 +393,7 @@ export function makePuppet(role,img,p){
     const lean=d*weight*(.054+.078*run+.012*sin(phase*2-.59)+(.009+.008*run)*stride);
     const wind=d*weight*(.068+.104*run+.034*sin(phase*2-1.34));
     const pivot=rig.seam-5;
-    const adjust=mix(0,(rig.hub-chest)*.62,torso);
+    const shoulderAxis=rig.hub-d*2.65;
     const local={...g,side:hip,direction:d,weight:moving,drop};
     // The opposite heel lands as this shoulder swings forward. Drive the
     // elbow relative to the upper arm so it never snaps straight at toe-off.
@@ -383,14 +401,12 @@ export function makePuppet(role,img,p){
       const part=shaded?(shadow[i]??=shadeArm(sleeves[i])):sleeves[i];
       const s=i?1:-1,beat=i===far?-1:1,drive=cos(phase+.092)*beat;
       const rock=(1.38+.82*run)*weight*drive;
-      const forward=role.id==='cnita'?1.25:4.42;
-      // Shoulder width is a projected span. Hold it a little longer
-      // than the centre seam on the first part of a turn, so the upper
-      // sleeve does not dive into the ribs before the chest follows.
-      const span=torso*(.73+.27*torso);
+      // Rotate both collar points about the spine. At ninety degrees
+      // only stride-dependent shoulder motion separates the two arms.
+      const span=1-cos(torso*PI*.5);
       const mount=part.epaulette?1-(1-torso)*(1-torso):torso;
       const sy=mix(part.shoulder[1],shoulderY+(i===far?-.4:.4)-.62*part.extend,mount)-.68*drive*weight;
-      const sx=mix(part.shoulder[0],chest+adjust+s*5.62,span)+d*(forward+rock)*torso+hips+lean*(pivot-sy);
+      const sx=mix(part.shoulder[0],shoulderAxis+s*.75,span)+d*rock*torso+hips+lean*(pivot-sy);
       const pose=armStep(part,phase,beat,d,run,torso,moving);
       paint.save();paint.translate(sx,sy+drop);
       if(i===far)paint.scale(1-.052*torso,1-.052*torso);
@@ -409,22 +425,29 @@ export function makePuppet(role,img,p){
       ctx.save();
       ctx.translate(rig.hub+hips,pivot+drop);ctx.transform(1,0,-lean,1,0,0);
       ctx.translate(-rig.hub,-pivot);
-      coat.draw(ctx,front,d,torso,wind,direction*sin(yaw*1.4));
+      coat.draw(ctx,front,d,torso,wind,direction*sin(yaw*PI*.5));
       ctx.restore();
     }
-    function crown(){
+    function crown(rear=false){
       const bob=down*.48+(.42+.46*run)*weight*sin(phase*2-.56);
       const chin=head.bottom-3;
-      const offset=hips+lean*(pivot-chin)+(rig.hub-head.center)*.047*torso;
+      const offset=hips+lean*(pivot-chin)+(rig.hub-head.center)*.68*torso+d*1.65*torso;
       const tilt=d*weight*(.005+.017*run+.010*cos(2*phase-1.02));
       ctx.save();ctx.translate(head.center+offset,chin+bob);ctx.rotate(tilt);
-      // The profile projects the visible surface around the cranium.
-      // Keep the skull round, including while the shoulders catch up.
-      ctx.translate(-head.center,-chin);
-      head.draw(ctx,f.blink>.50||f.eyeClose>.7,f.talk,yaw,direction,f);
+      volume.orient(ctx,yaw,d);
+      if(rear)volume.hair(ctx,yaw,phase,weight,false);
+      else{
+        ctx.save();volume.skull(ctx,yaw,d);
+        ctx.scale(-d,1);ctx.translate(-head.center,-chin);
+        nape(ctx,d,yaw);
+        head.draw(ctx,f.blink>.50||f.eyeClose>.7,f.talk,yaw,direction,f);
+        ctx.restore();
+        volume.hair(ctx,yaw,phase,weight,true);
+      }
       ctx.restore();
     }
-    coat.train?.draw(ctx,g,d*torso,drop,lean,direction*sin(yaw*1.4),phase,f);
+    crown(true);
+    coat.train?.draw(ctx,g,d*torso,drop,lean,direction*sin(yaw*PI*.5),phase,f);
     const cover=smooth((torso-.058)/.735);
     if(cover>0)sleeve(far,true);
     body(false);

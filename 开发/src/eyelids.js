@@ -2,6 +2,7 @@
 // the lash, tear duct and lower lid. In the same 256 units as faces.json.
 // Separate left/right shapes keep the wider eye of the three-quarter art.
 import {looks} from './hair.js';
+import {pmxRigs} from './pmx-rigs.js';
 const fit={
  qlyfe:   ['fdf2ed',[17,15.6,10.7,11],[22.7,16.6,11.6,11]],
  qfenny:  ['fce5db',[19,16.7,11.5,11],[24.8,19.6,15,11.6]],
@@ -211,6 +212,12 @@ const marianRim='M-10.8 -4.9 Q-8 -2.5 -5 -2.1 L-7.7 -5.7 Q-2 -2.2 2 -3.3 Q-1 -6 
 
 const crown='M-14.8 -10.8 Q-10 -5 -3.6 -5.9 Q-6.1 -8.7 -7.1 -13.4 Q5 -4 17.4 -3.5';
 
+for(const [id,rig] of Object.entries(pmxRigs)){
+  fit[id]=[rig.skin,[21,16.5,12.8,11.8]];
+  tones[id]=rig.skin+(id==='rnita'?'c77a71':'fcb7ad');
+  temples[id]=Array(2).fill(rig.hair.split(' ')[1]);
+  lashes[id]=[['Q-14 -10 -7 -14 Q1 -19 12 -15 L16 -17 L15 -13 L21 -12 L19 -9 L22 -8 Q19 5 10 9',14,10]];
+}
 function drawing(id,side){
   const key=id+side;
   if(masks.has(key))return masks.get(key);

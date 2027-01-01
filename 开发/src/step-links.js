@@ -22,6 +22,11 @@ const cuffs={
   ccherno:{trim:[231.5,244.7,117.4,147.1],pivots:[[115.7,236.3],[148.6,236.3]],x:.94,y:-2.36,
     cut:[-8.8,-2.9,-6.9,-4.8,-3.5,-4.5,1.2,-2.8,1.1,1.5,-3.2,6.8,-6.9,7.7,-8.5,5.4,-6.5,1.9,-8.5,-.1]}
 };
+// Wing tips belong to the shoe and rotate around its ankle.
+for(const id of ['cclorina3','cclorina4']){
+  cuffs[id]={trim:[225,243,111,145],pivots:[[112,237],[144,237]],x:1.5,y:-2,
+    cut:[-10,-11,-6,-9,1,-2,4,-1,5,3,2,6,-3,4,-8,1,-10,-5]};
+}
 function ankleTrim(ctx,part,ornament,sock){
   const {layer,x,y,index}=part;
   const [ax,ay]=ornament.pivots[index];

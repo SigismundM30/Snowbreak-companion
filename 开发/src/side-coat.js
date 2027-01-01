@@ -3,21 +3,12 @@
 // both surfaces before bending the train behind the running figure.
 import {trailing,outlineAccessory} from './trailing.js';
 const R=3;
-const {abs,exp,max,min,round,floor}=Math;
+const {abs,max,min,floor}=Math;
 const smooth=t=>(t=min(1,max(0,t)),t*t*(3-2*t));
 function panel(w,h){
   const c=document.createElement('canvas');
   c.width=w*R;c.height=h*R;
   return c;
-}
-function mauxirProfile(x){
-  if(x<=-47||x>=43)return x;
-  if(x<-18)return -47+(x+47)*1.24;
-  if(x<-10)return -11.04+(x+18)*1.06;
-  if(x<-4)return -2.56+(x+10)*1.97;
-  if(x<4)return 9.26+(x+4)*1.07;
-  if(x<23)return 17.82+(x-4)*.139;
-  return 20.461+(x-23)*1.127;
 }
 function mauxirTrim(c,src){
   // The rosette and both ruffles are sewn to the moving sleeves.
@@ -79,32 +70,6 @@ export function idleCat(layer){
   c.scale(R,R);c.drawImage(layer,0,0,256,256);
   const trim=mauxirTrim(c,layer);
   return {pic,trim,dispose(){trim.dispose();pic.width=pic.height=0}};
-}
-function shape(hub,center,cat){
-  const n=256*R,vector=()=>new Float32Array(n+1);
-  const depth=vector(),flat=vector(),shoulder=vector(),slope=vector(),curl=vector();
-  for(let j=0;j<=n;j++){
-    const x=j/R-hub;
-    if(cat){
-      const a=mauxirProfile(x),b=-mauxirProfile(-x);
-      flat[j]=R*((a+b)*.5-x);depth[j]=R*(a-b)*.5;
-      continue;
-    }
-    const chest=exp(-x*x/1089);
-    const train=smooth((abs(x)-22)/48);
-    depth[j]=R*(10.45*chest-train*5.25);
-    flat[j]=-R*x*(.228-.14*train);
-    // The collar is sewn to the jacket. At a reversal the gaze can
-    // already point right while the shoulders are still facing left.
-    // Let only the outer locks follow the head in this band. The sternum
-    // and shoulder line share the signed turn of the waist at all times.
-    const hair=smooth((abs(x)-20)/25);
-    const seam=R*(10.8+.77*chest);
-    slope[j]=-R*x*(.172-.143*hair)-flat[j];
-    shoulder[j]=seam*(1-hair)-depth[j];
-    curl[j]=R*hair*14.7*exp(-(((j/R-center)/52)**2));
-  }
-  return {n,depth,flat,shoulder,slope,curl,lookup:new Uint16Array(n),coords:vector()};
 }
 // Distance from the hip axis to the front of the chest, waist and hem
 // in side view. Only the outfits with a veil, cape or long hair across
@@ -169,26 +134,7 @@ function shoulders(c,id){
     g.addColorStop(0,a);g.addColorStop(1,b);return g;
   }
   if(id==='cmarian'){
-    // The comb, bow and veil move separately. Only a short folded ribbon
-    // is pinned at the bodice. Leave air below it for the travelling veil.
-    c.save();c.globalCompositeOperation='destination-out';
-    path('M157 166 L181 170 L182 206 L164 211 Q166 201 158 193 L153 187 L153 168Z','#000');
-    c.restore();
-    // Back the moving tie with a pleat, hiding the diagonal upper edge
-    // of the cutout, including when the veil passes under the waist.
-    c.save();c.globalCompositeOperation='destination-over';
-    path('M150 154 Q165 164 177 161 Q173 180 179 193 Q172 191 171 194 Q175 202 166 200 Q161 199 153 208 L146 182Z',
-      blend(162,192,'#d1c5cf','#eee6eb'));
-    c.restore();
-    path('M170 168 Q167 177 173 189 Q171 181 172 170Z','#f7f0f4');
-    path('M158 179 Q164 185 167 194 L158 189Z','#faf6f7');
-    path('M155 186 Q165 192 169 199',null,'#b3a6b2',1.01);
-    path('M155 188 Q165 194 162 197',null,'#f9f5f8',2.24);
-    path('M143 171 Q151 167 154 165 Q163 173 171 177 L165 178 L165 184 Q155 178 146 175',
-      blend(166,184,'#da223d','#8f142a'),'#6a1926',1.23);
-    path('M148 174 Q153 182 158 183 L155 178 L157 177 L146 171','#b31932','#721629',1.05);
-    path('M102 180 Q106 173 106 167 C106 154 111 142 122 140 L123 147 L111 166Z',
-      blend(145,178,'#955238','#c88358'));
+    // Detached hair and lace are rendered behind the shoulder.
     path('M111 170 C104 156 117 142 124 142 L122 150 Q113 154 115 162 L113 167Z',
       blend(142,168,'#ffdfd2','#ffe9de'));
     path('M111 170 C104 156 117 142 124 142',null,'#6d3c34',1.59);
@@ -196,11 +142,6 @@ function shoulders(c,id){
     path('M141 144 Q157 151 146 170 L145 166 Q149 157 137 151 L138 146Z',
       blend(146,170,'#fbded5','#ffeddf'));
     path('M141 144 Q157 151 146 170',null,'#6f3d34',1.55);
-    // Carry the long lock past the old glove to the rose at the waist.
-    path('M97 167 Q102 166 103 154 Q107 172 91 183 Q83 191 91 196 Q101 192 104 181 L113 171 Q109 174 100 172Z',
-      blend(159,193,'#ab6842','#d8996d'));
-    path('M97 165 Q98 175 88 182 Q79 189 88 197',null,'#864328',1.43);
-    path('M108 173 Q103 188 91 192',null,'#f4b983',1.34);
   }else if(id==='cnita'){
     // The gold piping turns continuously from the lapel to the cape.
     c.translate(129.6,0);
@@ -253,37 +194,117 @@ function card(src){
   const pixels=ctx.createImageData(width,height);
   return {dest,ctx,src:new Uint32Array(data.data.buffer),out:new Uint32Array(pixels.data.buffer),pixels};
 }
-// At 3x texture resolution one complete RGBA texel can be copied at
-// once. The inverse column map is shared by every row below the neckline.
-// Short turning poses perform this work. A full stride just draws the cache.
-function project(card,form,d,t,join,crown=0){
-  const {ctx,src,out,pixels}=card,{n,depth,flat,shoulder,slope,curl,lookup,coords}=form;
-  if(t===0&&crown===0){out.set(src);ctx.putImageData(pixels,0,0);return}
-  let before=-1,x0=0,x1=n;
-  const first=card.first??0,last=card.last??pixels.height;
-  for(let v=first;v<last;v++){
-    const i=v*n;
-    const k=1-smooth((v-7*R)/(join-7*R));
-    if(k!==before){
-      for(let j=0;j<=n;j++){
-        const body=flat[j]+d*depth[j];
-        coords[j]=j+t*(body+k*(slope[j]+d*shoulder[j]))+k*crown*curl[j];
-      }
-      x0=max(0,Math.ceil(coords[0]));
-      x1=min(n,floor(coords[n-1])+1);
-      let j=0;
-      for(let u=x0;u<x1;u++){
-        while(j<n-1&&coords[j]+coords[j+1]<u*2)j++;
-        lookup[u]=j;
-      }
-      before=k;
-    }
-    if(x0)out.fill(0,i,i+x0);
-    if(x1<n)out.fill(0,i+x1,i+n);
-    for(let u=x0;u<x1;u++)out[i+u]=src[i+lookup[u]];
-  }
-  ctx.putImageData(pixels,0,0,0,first,n,last-first);
+// Measured half widths on the original 256-unit drawing. The three
+// samples run from shoulder through waist to hem. Last value controls
+// how far hair, capes and trains extend behind the turning shoulder.
+const cuts={
+ qlyfe:[19,16,26,.64],qfenny:[18,15,35,.72],qchenxing:[16,16,30,.7],
+ qkatya:[18,16,33,.76],qmarian:[18,15,34,.83],qacacia:[21,16,34,.67],
+ qmia:[21,18,30,.67],qyao:[18,17,32,.69],qtess:[19,17,30,.65],
+ qsiris:[18,15,23,.76],qeatchel:[18,14,22,.7],qenya:[20,17,26,.74],
+ cfenny:[22,15,25,.72],cchen:[19,16,24,.67],ckatya:[18,16,27,.79],
+ cfritia:[20,19,28,0],ccherno:[19,15,27,.8],cmauxir:[19,16,26,.71],
+ cbubu:[18,14,24,.64],cnita:[24,17,23,.88],cmarian:[17,16,28,.69],
+ cyao:[20,16,32,.73],ctess:[19,16,31,.58],cyao2:[20,17,26,.7],
+ cacacia:[18,15,25,.79],cacacia2:[19,15,22,.76],clyfe2:[22,18,25,.8],
+ cmarian2:[18,15,23,.85],cenya:[20,17,23,.77],cfenny2:[20,18,25,.73],
+ cacacia3:[20,16,31,.68],cfritia2:[19,16,24,0],
+ rclorina:[20,15,36,0],cclorina2:[20,15,36,0],cclorina3:[21,16,35,.92],
+ cclorina4:[21,16,35,.92],rvidya:[20,16,32,.76],cvidya2:[20,16,32,.76],
+ cvidya3:[20,17,26,.82],rnita:[21,16,30,.82],rharu:[20,16,25,.84],
+ rlongyan:[20,16,22,.93],cfritia3:[21,17,24,.75]
+};
+// Side measurements: distance from spine to front, back and waist,
+// followed by the front and rear hem. The three stations rotate as
+// elliptical cross sections. Hair and back panels travel behind the hips.
+const depth={
+ qlyfe:[22,14,13,19,28],qfenny:[23,15,14,22,30],qchenxing:[21,14,14,20,25],
+ qkatya:[24,14,14,20,31],qmarian:[23,14,14,22,29],qacacia:[21,14,13,19,25],
+ qmia:[23,13,13,17,23],qyao:[21,14,14,20,29],qtess:[22,13,14,19,28],
+ qsiris:[21,13,14,19,23],qeatchel:[18,14,13,18,20],qenya:[23,14,13,18,22],
+ cfenny:[22,14,14,19,23],cchen:[22,14,14,18,21],ckatya:[23,14,14,19,24],
+ cfritia:[19,13,14,19,24],ccherno:[22,14,14,19,23],cmauxir:[20,14,13,17,20],
+ cbubu:[22,14,13,16,18],cnita:[23,15,14,18,23],cmarian:[23,14,13,18,25],
+ cyao:[24,15,14,22,27],ctess:[21,14,13,20,25],cyao2:[23,14,14,18,20],
+ cacacia:[19,13,13,16,19],cacacia2:[22,13,13,17,20],clyfe2:[22,14,13,18,23],
+ cmarian2:[23,14,13,16,19],cenya:[23,13,13,17,18],cfenny2:[22,14,13,17,21],
+ cacacia3:[19,14,13,19,25],cfritia2:[19,13,13,18,22],
+ rclorina:[22,14,13,22,29],cclorina2:[22,14,13,22,29],cclorina3:[21,13,13,20,25],
+ cclorina4:[21,13,13,20,25],rvidya:[22,13,13,19,25],cvidya2:[22,13,13,19,25],
+ cvidya3:[23,14,13,18,23],rnita:[22,14,13,19,23],rharu:[22,14,13,18,24],
+ rlongyan:[23,14,14,17,20],cfritia3:[18,13,13,18,21]
+};
+function pattern(id,hub,chest,cap,height){
+ const [b,w,h,train]=cuts[id],[front,rear,waist,lead,tail]=depth[id];
+ const rows=[];
+ for(let v=0;v<height*R;v++){
+   const y=v/R,upper=smooth((y-28)/16),lower=smooth((y-44)/max(14,cap-45));
+   const radius=b+(w-b)*upper+(h-w)*lower;
+   const center=hub+(chest-hub)*(1-upper);
+   const neck=smooth((y-8)/19),bust=(front-1.4)*neck+10.75*(1-neck);
+   const a=bust+(waist-bust)*upper+(lead-waist)*lower;
+   const z=rear+(waist-rear)*upper+(tail-waist)*lower;
+   const root=(1-smooth(y/29))*(id==="cclorina3"||id==="cclorina4"?0:1);
+   rows.push({center:center*R,r:radius*R,front:a*R,back:z*R,
+      trail:(train||smooth((y-47)/19)*.72)*(1-.28*root),
+      theta:1.14-.17*lower,hem:lower});
+ }
+ return rows
 }
+// Inverse angular projection. Only the portion of the front arc that
+// faces the viewer remains visible. Extend the nearest fabric into the
+// hidden back seam; keep both layers on identical texture coordinates.
+function wrap(body,hem,rows,d,p){
+ const n=body.dest.width,a=body.src,b=hem.src,so=body.out,ho=hem.out;
+ const arc=Math.sin(p*Math.PI*.5),sweep=arc*arc;
+ so.fill(0);ho.fill(0);
+ for(let v=0;v<rows.length;v++){
+   const row=rows[v],{center,r,front,back,trail,theta}=row,off=v*n;
+   const lead=Math.sqrt(r*r*(1-sweep)+front*front*sweep);
+   const rear=Math.sqrt(r*r*(1-sweep)+back*back*sweep);
+   const extent=(lead+rear)/2,bias=(lead-rear)/2;
+   const cable=1+(trail-1)*sweep,far=1-smooth((p-.035)/.93);
+   const cover=v>=hem.first&&v<hem.last;
+   const angle=theta*p,co=Math.cos(angle),si=Math.sin(angle);
+   const origin=center+d*bias,side=.79+.058*row.hem;
+   const start=max(0,floor(origin-extent-(d>0?cable:far)*(center-r)));
+   const end=min(n,Math.ceil(origin+extent+(d>0?far:cable)*(n-center-r)));
+   for(let j=start;j<end;j++){
+     const x=(j-origin)*d;
+     let q,shade=0;
+     if(x>extent){
+       if(far<.001)continue;
+       q=r+(x-extent)/far;
+     }else if(x< -extent){
+       if(cable<.001)continue;
+       q=-r+(x+extent)/cable;
+     }else{
+       const u=x/extent;
+       if(u>=-co){
+         const tex=u*co-si*Math.sqrt(max(0,1-u*u));
+         q=r*tex*(1-(1-side)*sweep);
+         shade=sweep*.075*(1-u);
+       }else{
+         const t=(-co-u)/(1-co);
+         q=-r*(1-(1-side)*sweep-.19*t*sweep);
+         shade=sweep*(.10+.14*t);
+       }
+     }
+     const from=Math.round(center+d*q);
+     if(from<0||from>=n)continue;
+     let value=a[off+from];
+     if(shade>0&&value){
+       const scale=256-Math.round(shade*256);
+       value=(value&0xff000000)|((((value&0xff00ff)*scale)>>>8)&0xff00ff)|((((value&0xff00)*scale)>>>8)&0xff00);
+     }
+     so[off+j]=value;
+     if(cover&&b[off+from])ho[off+j]=(value&0xffffff)|(b[off+from]&0xff000000);
+   }
+ }
+ body.ctx.putImageData(body.pixels,0,0);
+ hem.ctx.putImageData(hem.pixels,0,0,0,hem.first,n,hem.last-hem.first);
+}
+
 export function costume(rig,role,head,chest){
   const {layer,cap,hub,seam}=rig;
   const h=floor(head.bottom);
@@ -297,6 +318,14 @@ export function costume(rig,role,head,chest){
   const t=painter(torso);t.drawImage(layer,0,0,256,256);
   outlineAccessory(t,role.id);
   shoulders(t,role.id);
+  // Fill only the portion of the turned collar that the front arm
+  // used to conceal. Restore a continuous throat below the chin.
+  t.save();t.globalCompositeOperation='destination-over';t.translate(hub,h);
+  t.beginPath();t.moveTo(-9,-6);t.lineTo(9,-6);t.lineTo(9,5);
+  t.quadraticCurveTo(17,7,15,20);t.lineTo(-15,20);
+  t.quadraticCurveTo(-17,7,-9,5);t.closePath();
+  t.fillStyle=['rnita','rvidya','cvidya2','cvidya3'].includes(role.id)?'#d69e82':'#f5d7ca';
+  t.fill();t.lineWidth=1.15;t.strokeStyle='#78454b';t.stroke();t.restore();
   const trim=role.id==='cmauxir'?mauxirTrim(t,layer):null;
   // Two dark strokes over the braids already move on the crown layer.
   // Keep the narrow ends out of the independent coat projection.
@@ -331,16 +360,41 @@ export function costume(rig,role,head,chest){
   const side=card(torso),skirt=card(hem);
   skirt.first=max(0,floor(R*(start-y)));skirt.last=min(height*R,Math.ceil(R*(max(tip,role.id==='clyfe2'?237:0)-y)));
   torso.width=torso.height=hem.width=hem.height=0;
-  const form=shape(hub,head.center,trim);
-  const join=min(38,cap-y-4)*R;
-  let old=-1,way=0,yaw=0;
-  function draw(ctx,front,d,p,wind,look){
-    if(old!==p||way!==d||yaw!==look){
-      // The front hem lies over the knee. Use exactly the same mapping
-      // on both sides of that mask so diagonal trim cannot split in two.
-      project(side,form,d,p,join,look);
-      project(skirt,form,d,p,join,look);
-      old=p;way=d;yaw=look;
+  const form=pattern(role.id,hub,chest,cap-y,height);
+  // The painted underskirt plugs holes between the feet in the front
+  // view. Keep it tucked under the actual hem as the legs separate.
+  const inset=({cmarian:4,qmarian:6,qlyfe:7,qfenny:7,qkatya:21,qacacia:7,
+     qchenxing:13,qtess:12,cenya:6,cacacia2:6,qyao:10})[role.id];
+  let old=-1,way=0;
+  function draw(ctx,front,d,p,wind){
+    if(old!==p||way!==d){
+      wrap(side,skirt,form,d,p);
+      if(inset&&p>.06){
+        const panel=side.ctx,u=hub+(d>0?-1:1)*3;
+        const lift=smooth((p-.06)/.65);
+        panel.save();panel.scale(R,R);panel.globalCompositeOperation='destination-out';
+        panel.globalAlpha=lift;panel.fillStyle='#000';
+        panel.beginPath();panel.moveTo(u-28,cap-y+inset+3);
+        panel.quadraticCurveTo(u,cap-y+inset-6,u+28,cap-y+inset+3);
+        panel.lineTo(u+28,height);panel.lineTo(u-28,height);panel.closePath();panel.fill();
+        panel.restore()
+      }
+      old=p;way=d;
+    }
+    if(!front&&p>.03){
+      // A missing side plane between the front collar and the nearest
+      // sleeve is visible only when the chin and shoulder separate.
+      ctx.save();ctx.translate(hub,h-2);ctx.scale(d,1);
+      ctx.globalAlpha*=smooth(p/.49);
+      ctx.beginPath();ctx.moveTo(-9,-8);ctx.lineTo(7,-8);ctx.lineTo(7,6);
+      ctx.quadraticCurveTo(12,9,12,18);ctx.lineTo(-11,18);ctx.lineTo(-9,6);ctx.closePath();
+      ctx.fillStyle=['rnita','rvidya','cvidya2','cvidya3'].includes(role.id)?'#ce9578':'#f2c7b7';ctx.fill();
+      ctx.strokeStyle='#76444b';ctx.lineWidth=1.15;ctx.stroke();
+      if(role.id==='cmarian2'){
+        ctx.fillStyle='#301f2d';ctx.fillRect(-9,5,17,4);
+        ctx.fillStyle='#e86298';ctx.beginPath();ctx.moveTo(-9,5);ctx.lineTo(-16,1);ctx.lineTo(-15,10);ctx.lineTo(-9,7);ctx.fill()
+      }
+      ctx.restore()
     }
     const card=front?skirt.dest:side.dest;
     const hinge=floor(seam)-13,split=hinge-y;

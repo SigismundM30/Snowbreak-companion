@@ -25,7 +25,7 @@ namespace Snowbreak.Live {
    // 芬妮
    {"芬妮",new VoiceCard(
     "好胜的舞台明星。留意谁抢了风头、谁该得掌声。夸人会嘴硬，担心时反而温柔。偶尔自称本小姐，别每句都用。",
-    "这一个，值本小姐给你鼓掌！~哼，风头都让你抢去啦！~拿下了？我、我当然知道你能行！~分析员，刚才那一下，准你得意三秒！~这一分的欢呼，想听本小姐亲自来？~好吧，这一手连我都想学。~别回头，我还在给你鼓掌呢！~看清了看清了，这一下归你！~这下可好，害我笑得一点形象都没了。~拿下！怎么样，第一排的掌声够响吧？~漂亮！咳，我就夸这一次哦。~这次我认输，刚才是你比较帅。~这一下，理所当然地该你出风头！~再这么打下去，我可要找你比一场了！~这次的头彩，准你先拿走！~又让我忍不住叫好，真是的。",
+    "这一个，值本小姐给你鼓掌！~哼，风头都让你抢去啦！~拿下了？我、我当然知道你能行！~达令，刚才那一下，准你得意三秒！~这一分的欢呼，想听本小姐亲自来？~好吧，这一手连我都想学。~别回头，我还在给你鼓掌呢！~看清了看清了，这一下归你！~这下可好，害我笑得一点形象都没了。~拿下！怎么样，第一排的掌声够响吧？~漂亮！咳，我就夸这一次哦。~这次我认输，刚才是你比较帅。~这一下，理所当然地该你出风头！~再这么打下去，我可要找你比一场了！~这次的头彩，准你先拿走！~又让我忍不住叫好，真是的。",
     "%！这一幕得给你留个特写！~哼，%？本小姐的眼光果然没错！~%！还等什么，快听听我的掌声呀！",
     "%……逞什么强，有我陪着呢。~%？没关系，下一回我们一起赢回来！~%！先顾好自己，听到没有？",
     "%！今天打算抢我的风头呀？~等一下，%？再给我看一眼嘛！~%！这出场还挺讲究的。",
@@ -536,12 +536,12 @@ namespace Snowbreak.Live {
   internal static string Direction(Seat s){
    VoiceCard card;
    if(!Cards.TryGetValue(s.Role,out card))return Mind.Persona(s);
-   // Never inject the user's nickname, chat history, or image text into instructions.
-   string name=s.Role=="辰星"?"郎君":"分析员";
+   // Respect the character card. Keep the private nickname local.
+   string name=s.DefaultAddress;
    string style=(s.Style??"").Split('。')[0].Trim();
    if(style.Length>54||Mind.Private(style)||Regex.IsMatch(style,@"[<>{}\r\n]"))style="";
    return "你扮演"+s.Role+"，自称"+s.Self+"。"+(style.Length>0?style+"。":"")+
-     "想叫对方时只用“"+name+"”。不要在开头称呼或重复口头禅。不要介绍自己。";
+     "想叫对方时只用“"+name+"”。不必重复口头禅。不要介绍自己。";
   }
   readonly Random random;
   internal CastVoice():this(Guid.NewGuid().GetHashCode()){}

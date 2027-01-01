@@ -1,3 +1,4 @@
+import {pmxRigs} from './pmx-rigs.js';
 // 使用 shime1 与各套 character.crop 对应的 256 × 256 逻辑坐标。每组先画面左臂，再画面右臂。
 // 肩、肘、腕及掌心用作旋转和抓握定位。path 是顺时针的可见轮廓 [x0,y0,...]，含袖口及手套。
 const arm = (shoulder,elbow,wrist,hand,path) => ({shoulder,elbow,wrist,hand,path});
@@ -201,3 +202,5 @@ export const armData = {
       [136.4,155.4,138.6,149.4,145.6,152,151.4,157.4,155.2,164.6,158.6,173,165.2,181.6,170.6,187,174.4,189.2,175.6,197.2,171.6,200.2,165.6,201.4,159.6,198.6,157.2,193.8,153,188.4,147.2,180,146.8,169.4,144.6,164.8])
   ]
 };
+
+for(const [id,rig] of Object.entries(pmxRigs))armData[id]=rig.arms;

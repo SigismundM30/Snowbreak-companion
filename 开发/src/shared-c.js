@@ -50,6 +50,7 @@ function response(c,key,k,x=70,y=-87,color=ocean){
   c.restore();
 }
 const phones={
+  晴:['duty','save'],妮塔:['city','ok'],薇蒂雅:['fashion','star'],克罗瑞纳:['beat','note'],胧嫣:['read','heart'],
   里芙:['duty','ok'],芬妮:['fashion','heart'],辰星:['read',''],凯茜娅:['beat','note'],
   茉莉安:['code','ok'],安卡希雅:['guide','save'],米娅:['city','star'],肴:['alarm','z'],
   苔丝:['vanish','star'],瑟瑞斯:['calendar','save'],伊切尔:['upside','?'],恩雅:['cats','paw'],
@@ -378,6 +379,7 @@ const sample={key:'sample',name:'观察泰坦残片',duration:9.3,pose(t,k,role)
 }};
 // A different tiny mascot appears in every operative's light bubble.
 const pins={
+  晴:'knot',妮塔:'star',薇蒂雅:'hat',克罗瑞纳:'pick',胧嫣:'paw',
   里芙:'soldier',芬妮:'crown',辰星:'knot',凯茜娅:'pick',茉莉安:'tea',安卡希雅:'pad',米娅:'star',
   肴:'clock',苔丝:'hat',瑟瑞斯:'fish',伊切尔:'paw',恩雅:'bunny',芙提雅:'sun',
   琴诺:'cake',猫汐尔:'cat',卜卜:'charm',奈莉德:'jelly'

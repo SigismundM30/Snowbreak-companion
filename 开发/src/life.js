@@ -5,6 +5,9 @@ import {commonWords} from './commons.js';
 // personal clips for morning, lunch, afternoon, evening and late night.
 // A second clip is optional: finish one task before taking up another.
 const routines={
+  rclorina:['12342',{1:3}],cclorina2:['23413',{2:4}],cclorina3:['12431',{1:2}],cclorina4:['41234',{4:2}],
+  rvidya:['13241',{1:4}],cvidya2:['31242',{3:4}],cvidya3:['23413',{2:1}],rnita:['21432',{1:4}],
+  rharu:['14321',{1:2}],rlongyan:['34123',{3:4}],cfritia3:['12341',{2:3}],
   qlyfe:    ['13241',{1:2,4:'target'}],             // 兵人列队、比奥丁之眼
   qfenny:   ['11314',{1:2,4:3}],                    // 补妆、自拍；精华、滚轮
   qchenxing:['42111',{1:'warmCup',4:'report'}],    // 晚上翻书、捧热杯
@@ -50,6 +53,7 @@ const periods=[
 // One small signature per skin. Keep the feet planted and avoid large
 // vehicles, stage scenery, flashes and props launched above the head.
 const calmSlot={
+  rclorina:2,cclorina2:3,cclorina3:1,cclorina4:2,rvidya:2,cvidya2:3,cvidya3:1,rnita:2,rharu:2,rlongyan:3,cfritia3:2,
   qlyfe:1,qfenny:4,qchenxing:1,qkatya:2,qmarian:1,qacacia:2,
   qmia:2,qyao:2,qtess:3,qsiris:3,qeatchel:4,qenya:3,
   cfenny:4,cchen:4,ckatya:3,cfritia:2,ccherno:1,cmauxir:4,cbubu:2,cnita:4,

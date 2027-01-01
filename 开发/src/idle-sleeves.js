@@ -1,3 +1,4 @@
+import {pmxRigs} from './pmx-rigs.js';
 // Sleeve reconstruction in the front plane. The two projected links are
 // connected by one rounded contour. Cuffs and hands are separate rigid
 // pieces, even if the wrist points toward the viewer.
@@ -134,3 +135,5 @@ export function paintArms(c,v,S,E,H,defer){
   };
   if(defer)defer.push(fore);else fore();
 }
+
+for(const [id,rig] of Object.entries(pmxRigs))trims[id]=rig.trim;

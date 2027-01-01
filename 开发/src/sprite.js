@@ -1,3 +1,5 @@
+import {portraitPass} from './head-shape.js';
+import {looks} from './hair.js';
 import {eraseEye,complexion} from './eyelids.js';
 import {REVERSAL_RATE} from './stride.js';
 import {makePuppet} from './puppet.js';
@@ -78,6 +80,10 @@ function drawFace(ctx,role,points,first,f,flip){
         ctx.moveTo(w*.64*side,1+curve);ctx.lineTo(w*.95*side,-.35);
       }
       ctx.stroke();
+      if(['rvidya','cvidya2','cvidya3'].includes(role.id)){
+        ctx.lineWidth=1;ctx.strokeStyle='#b07d46';ctx.beginPath();
+        ctx.ellipse(0,0,w+2.5,h+2,0,0,2*PI);ctx.stroke();
+      }
     }else {
       if(mood==='angry'||mood==='determined'){
         ctx.strokeStyle=ink;ctx.lineWidth=2.15;ctx.lineCap='round';
@@ -107,8 +113,9 @@ function drawFace(ctx,role,points,first,f,flip){
 }
 export async function createSprite(canvas,asset,loadImage,character,faces){
  const extra=character.type==='chibi';
- const scene=relief(canvas,extra,character.proportion);
- const c=scene.source.getContext('2d',{alpha:true});
+ const scene=relief(canvas,extra,null);
+ const portrait=portraitPass(character.id,scene.source), chin0=+looks[character.id].split(' ')[4];
+ const c=portrait.buffer.getContext('2d',{alpha:true});
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  const indices=[1,2,3,4,5,6,7,8,9,10,11,16,17,18,19,20,21,22,23,26,27,29,31,32,33,34,37];
  const sprites=[];
@@ -124,7 +131,7 @@ export async function createSprite(canvas,asset,loadImage,character,faces){
  }
  const [,,,,,,x0,top,x1,bottom]=pts[1];
  const zoom=Math.min(extra?2.48:2.28,492/(bottom-top+1)),center=128;
- let sway=0,rest=0,rig,turn=0,spine=0;
+ let sway=0,rest=0,rig,turn=0;
  // Prepare only the visible, settled outfit. Costly readbacks are
  // split across idle periods and cancelled on a quick costume change.
  // In reduced motion, hidden views or a busy renderer, build on demand.
@@ -153,29 +160,25 @@ export async function createSprite(canvas,asset,loadImage,character,faces){
   draw(f,dt){
    f.gait??={weight:0,run:0,cycle:0,direction:1};
    const {mode:m,modeT:u,t,gesture:g,phase}=f;
-   const idx=extra||f.activity||abs(turn)>.001||abs(spine)>.001?1:pick(f),p=pts[idx];
+   const idx=extra||f.activity||abs(turn)>.001?1:pick(f),p=pts[idx];
    const amin=f.motion==='low'?.25:f.motion==='medium'?.7:1;
    const flip=1;
    const moving=m==='walk'||m==='run',running=m==='run',drag=m==='drag';
    const {weight,direction}=f.gait;
    const targetSide=moving?(f.intent||(weight>.01?direction:0)):0;
-   // Turn the gaze before the shoulders. A reversal passes through the
-   // front instead of mirroring the head or crossing one leg into itself.
-   const chase=(v,d,s)=>Math.abs(d-v)<s?d:v+Math.sign(d-v)*s;
-   // Follow the same turn arc even when the host delivered several
-   // simulation steps between paints. Only render the final posture.
-   const elapsed=f.travelDt||dt,steps=Math.max(1,Math.ceil(elapsed*30-1e-6));
-   const slice=elapsed/steps;
-   for(let i=0;i<steps;i++){
-     const reversing=targetSide*turn<0||targetSide*spine<0;
-     const rate=reversing?REVERSAL_RATE:targetSide?4.2:3.95;
-     const previous=turn;
-     turn=chase(turn,targetSide,rate*slice);
-     spine=chase(spine,previous,(reversing?5.55:targetSide?3.87:3.67)*slice);
+   // A single signed bearing for the whole rig. Consume the remainder of
+   // the frame at the outgoing speed once a reversal crosses centre.
+   let elapsed=f.travelDt||dt;
+   if(targetSide*turn<0){
+     const braking=Math.min(elapsed,abs(turn)/REVERSAL_RATE);
+     turn=Math.sign(turn)*Math.max(0,abs(turn)-REVERSAL_RATE*braking);
+     elapsed-=braking;
    }
-   if(!moving&&m!=='idle'||f.activity)turn=spine=0;
-   const side=abs(turn)>.008||abs(spine)>.008;
-   f.profile=abs(turn)>.55;f.rotation=turn;f.bodyTurn=spine;
+   const delta=targetSide-turn;
+   turn+=Math.sign(delta)*Math.min(abs(delta),elapsed*(targetSide?4.2:3.95));
+   if((!moving&&m!=='idle')||f.activity)turn=0;
+   const side=abs(turn)>.008;
+   f.profile=abs(turn)>.55;f.rotation=f.bodyTurn=turn;
    const breath=sin(t*(m==='sleep'?1.85:2.77));
    const grounded=f.activity?.pose?.ground?f.activity.amount:0;
    const jump= f.jump||0;
@@ -223,9 +226,13 @@ export async function createSprite(canvas,asset,loadImage,character,faces){
    const [hx,hy]=map(mid,eye-20);
    c.restore();
    const radius=extra?Math.max(140,Math.min(165,(p[2]-p[0])*zoom*1.78)):Math.min(169,zoom*(p[8]-p[6])*.39);
-   return scene.draw(f,{headX:hx,headY:hy,headR:radius,rest,top:Math.round(map(mid,p[7])[1]),eyeY:map(mid,eye)[1],index:side?1:idx,profile:f.profile},dt);
+   const jaw=map(mid,chin0+eye-pts[1][1])[1],top0=map(mid,p[7])[1];
+   const amount=wave(1-abs(turn))*(1-rest);
+   const scale=portrait.draw(jaw,hx,amount,top0);
+   const adjust=v=>v+(v-jaw)*(scale-1);
+   return scene.draw(f,{headX:hx,headY:adjust(hy),headR:radius,rest,top:Math.round(adjust(top0)),eyeY:adjust(map(mid,eye)[1]),index:side?1:idx,profile:f.profile},dt);
   },
-  dispose(){dead=true;if(job!==null)cancelIdleCallback(job);job=null;rig?.dispose();rig=null;sprites.length=0;scene.dispose()}
+  dispose(){dead=true;if(job!==null)cancelIdleCallback(job);job=null;rig?.dispose();rig=null;sprites.length=0;portrait.dispose();scene.dispose()}
  };
 }
 

@@ -32,7 +32,7 @@ for(const c of roster){
     return h.name;
   });
 }
-if(Object.keys(wardrobe).length!==32||Object.keys(labels).length!==17||clips.size!==128)throw Error('Incomplete character library');
+if(Object.keys(wardrobe).length!==43||Object.keys(labels).length!==22||clips.size!==172)throw Error('Incomplete character library');
 const options={bundle:true,platform:'browser',format:'esm',target:'es2022',minify:true,logLevel:'info',legalComments:'linked'};
 if(dolls)esbuild.buildSync({...options,entryPoints:[path.join(__dirname,'src','doll.js')],outfile:path.join(dir,'doll.js')});
 esbuild.buildSync({...options,entryPoints:[path.join(__dirname,'src','terminal-player.js')],outfile:path.join(dir,'terminal-player.js')});

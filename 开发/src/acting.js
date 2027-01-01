@@ -2,6 +2,11 @@
 // The first three values control footwork, dominant arm and the way a
 // performer turns the cube. The last two are the accent and body colour.
 const actors={
+  克罗瑞纳:[.96,1,1.06,'#d83c56','reveal'],
+  薇蒂雅:[1.08,-1,1.23,'#9d73dd','pose'],
+  妮塔:[1.19,1,1.25,'#37b6bb','rock'],
+  晴:[.92,-1,.96,'#35a6a0','guard'],
+  胧嫣:[.86,1,.89,'#b64379','predict'],
   里芙:[.84,-1,1.07,'#7e9bec','guard'],
   芬妮:[1.21,1,1.15,'#ffb443','pose'],
   辰星:[.75,1,.83,'#df6860','read'],
