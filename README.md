@@ -1,61 +1,63 @@
-# 尘白桌宠 · Snowbreak Desktop Companion
+<h1 align="center">尘白桌宠</h1>
 
-[下载完整版 / Download full app](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.1) · **[English user guide with screenshots](README.en.md)** · [中文指南](docs/使用指南.md)
+<p align="center">
+  <a href="#简体中文">简体中文</a>　·　<a href="#english">English</a>
+</p>
 
-一个基于 [Coopanion](https://github.com/Pal-AI-Lab/Coopanion) 的免费《尘白禁区》同人桌宠。让芬妮尝尝蛋糕，给里芙换装，或邀请她看看你正在做的图表。
+<p align="center">
+  <img src="docs/companions.png" width="720" alt="Snowbreak Desktop Companion · 尘白桌宠">
+</p>
 
-A free, unofficial *Snowbreak: Containment Zone* desktop pet built on Coopanion. Give Fenny some cake, change Lyfe’s outfit, or let your companion react to a chart you’re working on.
+## 简体中文
 
-| 简体中文 | English |
-| --- | --- |
-| ![中文设置](docs/zh.png) | ![English settings](docs/en.png) |
-| v0.5.1 完整版自带双语，解压即用 | v0.5.1 includes both languages. Extract and play. |
-| v0.5.2 新增 5 位人形和 11 套造型 | v0.5.2 adds 5 chibis and 11 looks. |
-| 换装、投喂和本地实时陪伴无需密钥 | No API key needed for outfits, treats or local screen reactions. |
+让芬妮在桌上散步，给里芙换身衣服，或请她看看你刚做好的图表。这是基于 [Coopanion](https://github.com/Pal-AI-Lab/Coopanion) 的免费《尘白禁区》同人桌宠。换装、投喂和本地读屏无需 API 密钥。
 
-## v0.5.1 · 双语完整版 / Bilingual full download
+**[下载完整版](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.1)　·　[下载内容更新](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.2)　·　[图文使用指南](docs/使用指南.md)**
 
-**首次启动即可选择简体中文或 English，无需语言包或更新包。**
+1. **首次安装**　下载 v0.5.1 的全部五卷，用 7-Zip 解压第一卷。双击「启动桌宠.exe」，选择「简体中文」。
+2. **更新到 v0.5.2**　退出桌宠，把更新包里 `Update` 文件夹的内容复制到启动器旁，合并并替换。更新后保留语言选择。
+3. **切换语言**　右键任务栏通知区域的 Coopanion 图标，选择「Language / 语言…」。
 
-**Choose English or Simplified Chinese on first launch. No patch or language pack required.**
+<details>
+<summary>查看中文版设置与新手指引</summary>
 
-Windows x64 · .NET Framework 4.8 · 建议预留 20 GB / Allow 20 GB free
+![中文设置](docs/zh.png)
 
-**五卷全部下载 / Download all five parts**　[.001](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.001) · [.002](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.002) · [.003](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.003) · [.004](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.004) · [.005](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.005)
+![新手指引](docs/first-run/zh-1.png)
 
-1. 五卷放在一起，保留原名。用 [7-Zip](https://www.7-zip.org/) 打开 .001 并解压。Keep all five filenames unchanged in one folder. Open .001 with 7-Zip and extract to a writable folder.
-2. 打开「尘白桌宠」文件夹，双击「启动桌宠.exe」，选择简体中文。Open the extracted folder, run **Start SnowPet.exe** and select **English**.
-3. 自动保存选择。右键托盘图标，点 **Language / 语言…** 切换并重启。Your choice is saved. To switch later, right-click the Coopanion tray icon and select **Language / 语言…**.
+</details>
 
-早先下载的前四卷可复用，请换用本页第五卷。If you saved older parts, reuse .001–.004 and replace .005 before extracting.
+---
 
-## v0.5.2 · 内容更新 / Content update
+## English
 
-**[下载 v0.5.2 更新包 / Download the v0.5.2 update](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.2/SnowPet-v0.5.1-to-v0.5.2-win-x64.zip)**
+Give Fenny a slice of cake, change Lyfe’s outfit, or let your companion react to a chart on your screen. This free, unofficial *Snowbreak* desktop pet runs on Windows x64. Outfits, treats and local screen reactions work without an API key.
 
-中英文共用一个包，更新保留已选语言。旧单语版 v0.5.1 或 v0.5.2 也可直接覆盖，重启后选择语言。新用户先安装 [v0.5.1 完整版](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.1)。
+**[Full download](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.1)　·　[Content update](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.2)　·　[Illustrated guide](README.en.md)**
 
-One update for both languages. Your selection is preserved. Older Chinese-only installations of v0.5.1 or v0.5.2 can apply this same file to enable both languages. New users need the [v0.5.1 full app](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.1) first.
+1. **Install v0.5.1.** Download all five parts and extract .001 with 7-Zip. Run **Start SnowPet.exe** and choose **English**. English is built in.
+2. **Add v0.5.2 content.** Quit the app. Copy everything inside the patch’s `Update` folder next to the launcher. Merge folders and replace matching files. Your language choice stays saved.
+3. **Switch languages.** Right-click the Coopanion tray icon and choose **Language / 语言…**.
 
-1. 从托盘退出 Coopanion，关闭切换器和看屏工具，备份原目录。Exit Coopanion from the tray, close companion tools and back up your folder.
-2. 单独解压更新包。将 **Update 里面的全部内容** 复制到「启动桌宠.exe」旁，合并目录并替换同名文件。Extract the patch separately. Copy the **contents of Update** next to 启动桌宠.exe. Merge folders and replace matching files. Keep Coopanion/data intact.
-3. 运行「启动桌宠.exe」或 **Start SnowPet.exe**。Run either launcher. Both open the same app.
+<details>
+<summary>Preview the English settings and first-run guide</summary>
 
-晴、克罗瑞娜、薇蒂雅、妮塔和胧嫣从通讯终端变为 Q 版人形。更新后共有 22 位人形角色、43 套衣装、172 段专属待机和 24 种通用待机。改善转身、长发与头饰跟随，修正对话称呼。
+![Settings](docs/en.png)
 
-Haru, Clarina, Vidya, Nita and Longyan now appear as chibis. The update brings the total to 22 chibis, 43 outfits, 172 outfit-specific idle animations and 24 shared actions. It improves turns, hair and accessory movement, and how characters address you.
+![Getting started](docs/first-run/en-1.png)
 
-**隐私 / Privacy** — 本地实时陪伴可按 Ctrl + Shift + F9 停止。外部聊天与看屏服务可能发送对话或截图并产生费用，需单独停止。Press Ctrl + Shift + F9 to stop local viewing. External chat and screen feedback may send messages or screenshots to your provider and incur charges. Stop external viewing separately.
+</details>
 
+### Screen reactions and privacy
 
+Try **Live Companion → Try a demo** with sample images first. Close settings or press **Ctrl + Shift + F9** to stop local observation. External chat and screen feedback may send messages or screenshots to your provider and incur fees. Stop external viewing separately. Keep `Coopanion/data` private.
 
-## 新手引导 / Getting started
+[Source license](LICENSE) · [Credits](README.en.md#credits) · [Report an issue](https://github.com/SigismundM30/Snowbreak-companion/issues)
 
-[中文图解](docs/使用指南.md) · [English walkthrough](README.en.md)
+---
 
-| 简体中文 | English |
-| --- | --- |
-| ![新手指引](docs/first-run/zh-1.png) | ![Getting started](docs/first-run/en-1.png) |
+<details>
+<summary>中文进阶说明 · 实时陪伴、隐私与费用</summary>
 
 ## 体验实时陪伴
 
@@ -75,6 +77,11 @@ Haru, Clarina, Vidya, Nita and Longyan now appear as chibis. The update brings t
 
 涉及密码、支付或私人资料时，请先停用相关观察功能。**本地停止快捷键不控制外部看屏。** `Coopanion\data` 可能含配置、聊天记录和密钥，请勿公开分享或附在 Issue 中。
 
+</details>
+
+<details>
+<summary>开发、许可与致谢</summary>
+
 ## 想自己改代码
 
 | 入口 | 代码 |
@@ -93,3 +100,5 @@ Haru, Clarina, Vidya, Nita and Longyan now appear as chibis. The update brings t
 感谢 [Coopanion](https://github.com/Pal-AI-Lab/Coopanion)、[Cortico](https://github.com/Pal-AI-Lab/Cortico)、ShimejiSnow、[SO1 互动扩展](https://github.com/so1lab/dsh-pet-so1-interactions)、[dsh-pet](https://github.com/PC2005-cloud/dsh-pet) 和 [Node API for .NET](https://github.com/microsoft/node-api-dotnet) 的开发者。
 
 本作与《尘白禁区》官方无隶属关系。角色、名称、图像、模型及其他第三方内容的权利归各自权利人。项目代码的开源许可不覆盖这些独立素材。
+
+</details>
