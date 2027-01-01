@@ -43,11 +43,15 @@ The name buttons in the guide only change its preview. To make a real change, ch
 
 ![Choosing a character](docs/first-run/en-2.png)
 
+![Character and outfit picker](docs/runtime/en-picker.png)
+
 ## 3. Try an interaction
 
 Tap a character’s head, cheek or hand. Drag the character to a new spot. Double-click the launcher again to open settings, then select **Snowbreak**. Choose **Treats** to offer food or **Preview actions** to play an animation. Reduced motion limits automatic animations.
 
 ![Head pats and other interactions](docs/first-run/en-3.png)
+
+![Interaction settings](docs/runtime/en-fun.png)
 
 ![Treats and action previews](docs/en.png)
 
@@ -62,6 +66,8 @@ Skip this step to use the built-in reactions. For free-form chat, open **Connect
 Start with **Live Companion → Try a demo**. It uses built-in images and does not read your desktop. To use a real window, check what is visible before starting. Choose whether to follow the foreground window or lock onto the next window you select. A locked target pauses when you switch away.
 
 ![Demo and local screen reactions](docs/first-run/en-5.png)
+
+![Demo scenarios](docs/runtime/en-demos.png)
 
 | If you want to… | Try this |
 | --- | --- |

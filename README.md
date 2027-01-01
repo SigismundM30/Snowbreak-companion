@@ -18,10 +18,52 @@
 2. **更新到 v0.5.2**　退出桌宠，把更新包里 `Update` 文件夹的内容复制到启动器旁，合并并替换。更新后保留语言选择。
 3. **切换语言**　右键任务栏通知区域的 Coopanion 图标，选择「Language / 语言…」。
 
-<details>
-<summary>查看中文版设置与新手指引</summary>
+### 实机画面
 
-![中文设置](docs/zh.png)
+**给里芙一块蛋糕**
+
+<p align="center">
+  <img src="docs/runtime/zh-lyfe-1.png" width="31%" alt="里芙接过草莓蛋糕">
+  <img src="docs/runtime/zh-lyfe-2.png" width="31%" alt="里芙尝了一口">
+  <img src="docs/runtime/zh-lyfe-3.png" width="31%" alt="里芙的中文气泡回复">
+</p>
+
+**选择角色与装扮**
+
+在 v0.5.2 中，可以按名字或服装搜索 43 套人形造型。点击图片查看大图。
+
+<p align="center">
+  <a href="docs/runtime/zh-picker.png"><img src="docs/runtime/zh-picker.png" width="680" alt="角色选择器与装扮缩略图"></a>
+</p>
+
+<details>
+<summary>展开查看点心盒、动作预览与趣味交互</summary>
+
+在点心盒里送出蛋糕，也可以点播当前衣装的专属待机。
+
+![点心盒与动作预览](docs/runtime/zh-cake.png)
+
+鼠标悬停时，可以让她眨眼招手，也可以自定义回应台词。
+
+![悬停招手设置](docs/runtime/zh-fun.png)
+
+</details>
+
+<details>
+<summary>展开查看实时陪伴与模拟体验</summary>
+
+选择观察范围、本地模型和反馈方式。这张图中读屏处于关闭状态。
+
+![实时陪伴设置](docs/runtime/zh-live.png)
+
+通过内置图表、文档和游戏场景体验反馈，无需读取真实桌面。
+
+![内置模拟场景](docs/runtime/zh-demos.png)
+
+</details>
+
+<details>
+<summary>展开查看首次启动指引</summary>
 
 ![新手指引](docs/first-run/zh-1.png)
 
@@ -39,10 +81,52 @@ Give Fenny a slice of cake, change Lyfe’s outfit, or let your companion react 
 2. **Add v0.5.2 content.** Quit the app. Copy everything inside the patch’s `Update` folder next to the launcher. Merge folders and replace matching files. Your language choice stays saved.
 3. **Switch languages.** Right-click the Coopanion tray icon and choose **Language / 语言…**.
 
-<details>
-<summary>Preview the English settings and first-run guide</summary>
+### In the app
 
-![Settings](docs/en.png)
+**A slice of cake for Lyfe**
+
+<p align="center">
+  <img src="docs/runtime/en-lyfe-1.png" width="31%" alt="Lyfe receives a slice of cake">
+  <img src="docs/runtime/en-lyfe-2.png" width="31%" alt="Lyfe takes a bite">
+  <img src="docs/runtime/en-lyfe-3.png" width="31%" alt="Lyfe replies in English">
+</p>
+
+**Characters and outfits**
+
+Search 43 chibi looks by character or outfit in v0.5.2. Click the image for a closer look.
+
+<p align="center">
+  <a href="docs/runtime/en-picker.png"><img src="docs/runtime/en-picker.png" width="680" alt="Character picker with outfit thumbnails"></a>
+</p>
+
+<details>
+<summary>See treats, action previews and interaction settings</summary>
+
+Offer a treat or preview an idle animation for the current outfit.
+
+![Treats and actions](docs/runtime/en-cake.png)
+
+Choose how she reacts when you hover over her, or write a custom line.
+
+![Wave on hover](docs/runtime/en-fun.png)
+
+</details>
+
+<details>
+<summary>See Live Companion and built-in demos</summary>
+
+Choose a window, local model and reaction style. Screen observation is off in this screenshot.
+
+![Live Companion settings](docs/runtime/en-live.png)
+
+Try sample charts, documents and games without sharing your desktop.
+
+![Built-in demos](docs/runtime/en-demos.png)
+
+</details>
+
+<details>
+<summary>Preview the first-run guide</summary>
 
 ![Getting started](docs/first-run/en-1.png)
 
