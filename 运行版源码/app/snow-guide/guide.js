@@ -12,7 +12,7 @@ const labels={
   "在示范区点一下名字，先看看不同角色。这里的选择只影响本次教程。": "Choose a name in the preview. This only changes the example in this guide.",
   "实际换人时，打开 <b>切换角色</b>，输入角色名或衣装名，点一下卡片就能切换。": "Open <b>Switch character</b>, search by character or outfit, then select a card.",
   "<b>换装</b> 延续同一人的性格。<b>换人</b> 会改变语气和称呼。试试里芙的「分析员」和辰星的「郎君」。": "<b>Outfits</b> share a personality. <b>Characters</b> have their own voices. Lyfe calls you Adjutant and Fenny calls you Darling.",
-  "有些角色只有人设，在「通讯」里会以带名字的终端出现。": "In Comms, two characters appear as terminals with their names.",
+  "有些角色只有人设，在「通讯」里会以带名字的终端出现。": "Characters in Comms appear as terminals with their names.",
   "打开切换角色": "Switch character",
   "桌面互动": "Interact",
   "试试摸摸她的头": "Try a head pat",

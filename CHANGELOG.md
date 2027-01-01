@@ -1,14 +1,14 @@
 # 变更记录
 
-## v0.5.2 · 英文更新包 / English update
+## v0.5.1 / v0.5.2 · 双语支持 / Bilingual support
 
-First-launch language picker, tray switching, English character interactions, actions and screen feedback. Includes the original v0.5.2 fixes.
+v0.5.1 完整包自带双语。v0.5.2 内容更新共用一个包，保留已选语言。
 
-新增首次选语言、托盘切换、英文启动器、角色互动与读屏双语支持。可从 v0.5.1 或 v0.5.2 直接覆盖。
+Both languages ship with v0.5.1. The single v0.5.2 update preserves your selection.
 
 ## 尘白桌宠 v0.5.2 · 人形与转身更新
 
-以下为原中文版。已有 v0.5.1 仅需中文可下载 **SnowPet-v0.5.1-to-v0.5.2-win-x64.zip** 即可。新用户请先安装 [v0.5.1 完整包](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.1)。源码包不能直接运行。
+已有 v0.5.1 下载 **SnowPet-v0.5.1-to-v0.5.2-win-x64.zip** 即可。新用户请先安装 [v0.5.1 完整包](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.1)。源码包不能直接运行。
 
 五位角色从通讯终端变为 Q 版人形，分别是晴、克罗瑞娜、薇蒂雅、妮塔和胧嫣。妮塔穿的是「轻罗曼舞」。陶和埃达保留通讯形态。
 
