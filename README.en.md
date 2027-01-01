@@ -1,50 +1,90 @@
 # Snowbreak Desktop Companion
 
-[简体中文](README.md) · [Download v0.5.1](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.1) · [Report a problem](https://github.com/SigismundM30/Snowbreak-companion/issues)
+[简体中文](README.md) · [Download the full app](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.1) · [Report an issue](https://github.com/SigismundM30/Snowbreak-companion/issues)
 
-An unofficial desktop pet for *Snowbreak: Containment Zone*, built on [Coopanion 0.2.31](https://github.com/Pal-AI-Lab/Coopanion).
+Bring a *Snowbreak: Containment Zone* character to your Windows desktop. Change outfits, try a head pat, or give Fenny a slice of cake. The built-in interactions and local screen reactions work without an API key. This is a free, unofficial fan project built on [Coopanion](https://github.com/Pal-AI-Lab/Coopanion).
 
-![English character settings and action previews](docs/en.png)
+**English and Simplified Chinese are built into v0.5.1.** You only need the full app to get started.
 
-## v0.5.1 · 双语完整版 / Bilingual full download
+## Download and install
 
-**首次启动即可选择简体中文或 English，无需语言包或更新包。**
+Windows x64 · .NET Framework 4.8 · About 8.1 GiB to download · Allow 20 GB of free space
 
-**Choose English or Simplified Chinese on first launch. No patch or language pack required.**
+**Download all five parts** — [.001](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.001) · [.002](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.002) · [.003](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.003) · [.004](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.004) · [.005](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.005)
 
-Windows x64 · .NET Framework 4.8 · 建议预留 20 GB / Allow 20 GB free
+1. Save the five files together. Leave the names and numbered extensions unchanged. If you have an older download, replace .005 with the current part. The source archives are for developers.
+2. Open **.001** in [7-Zip](https://www.7-zip.org/) and extract it to a folder you can write to. The other four parts are read automatically. Keep the Chinese folder names intact.
+3. Open the extracted folder named **尘白桌宠** and double-click **Start SnowPet.exe**. Select **English**. The Chinese launcher opens the same app.
+4. To switch languages later, right-click **Coopanion** beside the taskbar clock and choose **Language / 语言…**. Save your work first. The app restarts and remembers your selection.
 
-**五卷全部下载 / Download all five parts**　[.001](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.001) · [.002](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.002) · [.003](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.003) · [.004](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.004) · [.005](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.1/SnowPet-v0.5.1-win-x64.zip.005)
+<details><summary>Check the download with PowerShell</summary>
 
-1. 五卷放在一起，保留原名。用 [7-Zip](https://www.7-zip.org/) 打开 .001 并解压。Keep all five filenames unchanged in one folder. Open .001 with 7-Zip and extract to a writable folder.
-2. 打开「尘白桌宠」文件夹，双击「启动桌宠.exe」，选择简体中文。Open the extracted folder, run **Start SnowPet.exe** and select **English**.
-3. 自动保存选择。右键托盘图标，点 **Language / 语言…** 切换并重启。Your choice is saved. To switch later, right-click the Coopanion tray icon and select **Language / 语言…**.
+Download SHA256SUMS.txt from the [full release](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.1). In the folder with the five parts, run
 
-早先下载的前四卷可复用，请换用本页第五卷。If you saved older parts, reuse .001–.004 and replace .005 before extracting.
+~~~powershell
+Get-FileHash -Algorithm SHA256 -Path '.\SnowPet-v0.5.1-win-x64.zip.*' |
+    Sort-Object Path |
+    Format-List Path, Hash
+~~~
 
-## v0.5.2 · 内容更新 / Content update
+Compare each result to the matching filename in SHA256SUMS.txt. Download any mismatched part again.
 
-**[下载 v0.5.2 更新包 / Download the v0.5.2 update](https://github.com/SigismundM30/Snowbreak-companion/releases/download/v0.5.2/SnowPet-v0.5.1-to-v0.5.2-win-x64.zip)**
+</details>
 
-中英文共用一个包，更新保留已选语言。旧单语版 v0.5.1 或 v0.5.2 也可直接覆盖，重启后选择语言。新用户先安装 [v0.5.1 完整版](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.1)。
+## 1. Find your companion
 
-One update for both languages. Your selection is preserved. Older Chinese-only installations of v0.5.1 or v0.5.2 can apply this same file to enable both languages. New users need the [v0.5.1 full app](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.1) first.
+The five-step guide opens on first launch. Use the arrow keys to move through it or press Escape to close it. To replay it, right-click the tray icon and choose **Quick start**, or select **Getting Started** on the Snowbreak settings page. If the tray icon is hidden, expand the arrow beside the clock.
 
-1. 从托盘退出 Coopanion，关闭切换器和看屏工具，备份原目录。Exit Coopanion from the tray, close companion tools and back up your folder.
-2. 单独解压更新包。将 **Update 里面的全部内容** 复制到「启动桌宠.exe」旁，合并目录并替换同名文件。Extract the patch separately. Copy the **contents of Update** next to 启动桌宠.exe. Merge folders and replace matching files. Keep Coopanion/data intact.
-3. 运行「启动桌宠.exe」或 **Start SnowPet.exe**。Run either launcher. Both open the same app.
+![First launch and the tray menu](docs/first-run/en-1.png)
 
-晴、克罗瑞娜、薇蒂雅、妮塔和胧嫣从通讯终端变为 Q 版人形。更新后共有 22 位人形角色、43 套衣装、172 段专属待机和 24 种通用待机。改善转身、长发与头饰跟随，修正对话称呼。
+## 2. Pick a character or outfit
 
-Haru, Clarina, Vidya, Nita and Longyan now appear as chibis. The update brings the total to 22 chibis, 43 outfits, 172 outfit-specific idle animations and 24 shared actions. It improves turns, hair and accessory movement, and how characters address you.
+The name buttons in the guide only change its preview. To make a real change, choose **Switch character**. Search by name or outfit, then select a card. Each character has a separate profile. Changing outfits keeps that character’s chat history. Characters shown under Comms appear as terminals.
 
-## Try it
+![Choosing a character](docs/first-run/en-2.png)
 
-- Open **Snowbreak → Switch character**. Changing outfits keeps that character’s chat history. Under **Treats**, try cake or coffee. Under **Preview actions**, pick an animation.
-- Open **Live Companion → Try a demo** to use sample images. Real observation starts only when enabled. Minimizing settings keeps it running. Close settings or press **Ctrl + Shift + F9** to stop local observation.
-- The local viewer processes visible content on your device. Covering windows may be visible too. Stop before opening sensitive information. External chat and the separate screen feedback tool (`看屏反馈.exe`) may send messages or approved screenshots to your provider and incur fees. Stop that tool separately.
-- Keep `Coopanion/data` private. It can contain credentials and chat logs. Existing conversations, custom names and imported content stay in their original language. Some outfit names are fan translations. Model replies depend on your provider.
+## 3. Try an interaction
 
-## Source and credits
+Tap a character’s head, cheek or hand. Drag the character to a new spot. Double-click the launcher again to open settings, then select **Snowbreak**. Choose **Treats** to offer food or **Preview actions** to play an animation. Reduced motion limits automatic animations.
 
-The version in the window header identifies the upstream Coopanion build. SnowPet uses its own release numbers. See [build instructions](docs/构建指南.md) (Chinese), [license](LICENSE) and [third-party credits](docs/第三方说明.md). Credit goes to Coopanion, Cortico, ShimejiSnow, SO1, dsh-pet and Node API for .NET. Game characters and artwork belong to their respective rights holders.
+![Head pats and other interactions](docs/first-run/en-3.png)
+
+![Treats and action previews](docs/en.png)
+
+## 4. Set up chat if you want it
+
+Skip this step to use the built-in reactions. For free-form chat, open **Connect a model / API** from the tray and follow your provider’s setup instructions. Never paste a key into chat. If set, the DEEPSEEK_API_KEY environment variable takes priority. External providers may receive messages and charge for usage. Generated answers depend on the model. Existing conversations, custom names and imported text keep their original language. Some outfit names are fan translations.
+
+![Optional chat configuration](docs/first-run/en-4.png)
+
+## 5. Try screen reactions
+
+Start with **Live Companion → Try a demo**. It uses built-in images and does not read your desktop. To use a real window, check what is visible before starting. Choose whether to follow the foreground window or lock onto the next window you select. A locked target pauses when you switch away.
+
+![Demo and local screen reactions](docs/first-run/en-5.png)
+
+| If you want to… | Try this |
+| --- | --- |
+| React to a game or a document | Start in automatic mode, then choose the game or office mode if needed. |
+| Reduce memory use | Try the 2B model or Lightweight mode. The latter recognizes fewer events. |
+| Stop local observation | Close settings or press **Ctrl + Shift + F9**. Minimizing settings keeps observation running. |
+| Use an external vision provider | Open **Screen feedback** from the tray. Approved screenshots can go to your provider. Stop scheduled requests in that panel separately. |
+
+Local observation processes visible content on your device. Other windows can cover the target and appear in the image. Stop observation before entering passwords, making payments or opening private documents.
+
+## Optional v0.5.2 update
+
+[Download the shared content update](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.2) for five more chibis, eleven looks and improved turns. This brings the total to 22 chibis, 43 outfits and two characters on comms.
+
+Quit Coopanion from the tray and back up the app folder. Extract the update separately. Copy **everything inside Update** into the folder containing **Start SnowPet.exe** or **启动桌宠.exe**. Merge folders and replace matching files. Your language is preserved. Earlier Chinese-only installations can use the same update to enable language selection.
+
+## Troubleshooting
+
+- **Missing launcher** — Check that all five files are together and that you extracted .001 instead of a source archive.
+- **No character visible** — Use the tray menu to show the companion. Check click-through mode if clicks pass through the character.
+- **No screen reaction** — Try the demo. Check the observation setting, selected window and interval. Unchanged screens may produce no comment.
+- **Backing up** — Quit first. Keep Coopanion/data private. It can contain chat history, profiles and credentials. Never upload this folder with an issue report.
+
+## Credits
+
+The window header displays the underlying Coopanion version. This project has its own release numbers. See the [license](LICENSE) and [third-party credits](docs/第三方说明.md). Game characters and artwork belong to their respective rights holders.

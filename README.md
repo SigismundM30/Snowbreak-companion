@@ -1,6 +1,6 @@
 # 尘白桌宠 · Snowbreak Desktop Companion
 
-[发布页 / Releases](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.1) · [English guide](README.en.md) · [中文指南](docs/使用指南.md)
+[下载完整版 / Download full app](https://github.com/SigismundM30/Snowbreak-companion/releases/tag/v0.5.1) · **[English user guide with screenshots](README.en.md)** · [中文指南](docs/使用指南.md)
 
 一个基于 [Coopanion](https://github.com/Pal-AI-Lab/Coopanion) 的免费《尘白禁区》同人桌宠。让芬妮尝尝蛋糕，给里芙换装，或邀请她看看你正在做的图表。
 
@@ -48,6 +48,14 @@ Haru, Clarina, Vidya, Nita and Longyan now appear as chibis. The update brings t
 **隐私 / Privacy** — 本地实时陪伴可按 Ctrl + Shift + F9 停止。外部聊天与看屏服务可能发送对话或截图并产生费用，需单独停止。Press Ctrl + Shift + F9 to stop local viewing. External chat and screen feedback may send messages or screenshots to your provider and incur charges. Stop external viewing separately.
 
 
+
+## 新手引导 / Getting started
+
+[中文图解](docs/使用指南.md) · [English walkthrough](README.en.md)
+
+| 简体中文 | English |
+| --- | --- |
+| ![新手指引](docs/first-run/zh-1.png) | ![Getting started](docs/first-run/en-1.png) |
 
 ## 体验实时陪伴
 
